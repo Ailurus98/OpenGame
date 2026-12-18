@@ -1,0 +1,672 @@
+#screenPrompt {
+  text-align: center;
+  width: min(405px, 91vw);
+  padding: 18px 20px 22px;
+  overflow: auto;
+}
+#screenPrompt h2 {
+  margin: 20px 0 8px;
+  font-size: 30px;
+  letter-spacing: -0.06em;
+}
+#screenPrompt p {
+  font-size: 15px;
+  line-height: 1.45;
+  margin: 0 auto 20px;
+  max-width: 295px;
+  color: var(--muted);
+}
+#screenPrompt button {
+  margin: 4px 0;
+}
+.screenArt {
+  background: #accff8;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: min(22vh, 180px);
+}
+.screenArt svg {
+  height: 100%;
+  max-width: 240px;
+}
+#screenPrompt::backdrop {
+  background: #0c1118a1;
+  backdrop-filter: blur(10px);
+}
+body:has(.match) .top {
+  height: 64px;
+}
+main.wrap:has(.match) {
+  padding: 22px 0;
+  width: min(1160px, 94%);
+}
+.matchHead,
+.matchStrip,
+.matchStrip span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.matchHead {
+  margin-bottom: 20px;
+  gap: 16px;
+}
+.gameMark {
+  background: var(--accent);
+  width: 88px;
+  height: 72px;
+  border-radius: 21px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.matchHead small,
+.fieldGuide small,
+.matchStrip {
+  font: 650 12px monospace;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.matchHead h1 {
+  font-size: clamp(28px, 3.2vw, 44px);
+  line-height: 1.08;
+  letter-spacing: -0.065em;
+}
+.matchHead .sharing {
+  margin-left: auto;
+  gap: 12px;
+  width: auto;
+}
+.sharing .soft {
+  min-height: 42px;
+  font-size: 14px;
+  padding: 0 16px;
+}
+.match .layout {
+  align-items: start;
+  gap: 20px;
+}
+.bench {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.bench aside {
+  padding: 20px;
+}
+.bench .list {
+  max-height: 40vh;
+  margin: 8px 0 0;
+}
+.bench .turn {
+  background: color-mix(in srgb, var(--accent) 17%, var(--panel));
+  box-shadow: inset 3px 0 var(--accent);
+  border-radius: 16px;
+  padding-inline: 9px;
+}
+.fieldGuide {
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  position: relative;
+  background: var(--accent);
+  border-radius: 25px;
+  padding: 22px;
+  color: #191918;
+  align-items: center;
+}
+.fieldGuide small {
+  color: inherit;
+}
+.fieldGuide p {
+  font-size: 15px;
+  line-height: 1.4;
+  margin: 9px 0 0;
+  color: inherit;
+  max-width: none;
+}
+.guideCopy {
+  width: 72%;
+  position: relative;
+  z-index: 1;
+}
+.fieldGuide svg {
+  position: absolute;
+  width: 42%;
+  right: -10%;
+  transform: rotate(-16deg);
+}
+.playmat {
+  overflow: hidden;
+  min-width: 0;
+}
+.matchStrip {
+  padding: 14px 24px;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  letter-spacing: 0.04em;
+}
+.matchStrip span {
+  gap: 7px;
+}
+.matchStrip b {
+  color: var(--ink);
+}
+.match .stage {
+  padding: 22px 18px;
+  min-height: min(64vh, 600px);
+  background:
+    radial-gradient(var(--dots) 1px, transparent 1px) 0 0/15px 15px,
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--accent) 14%, var(--panel)),
+      var(--panel)
+    );
+}
+.match .stage.table {
+  gap: 16px;
+}
+.match .stage h3 {
+  font-size: clamp(20px, 2.3vw, 28px);
+}
+.match .stage .primary {
+  background: var(--accent);
+  color: #17191a;
+  box-shadow:
+    inset 0 -2px #15171924,
+    0 3px 10px #13131112;
+}
+.match .stage .primary:disabled {
+  opacity: 0.55;
+}
+.match .square:not(:disabled):hover {
+  box-shadow: inset 0 0 0 3px #ef814e;
+  z-index: 1;
+}
+.match .grid {
+  border-radius: 21px;
+  box-shadow:
+    0 5px #101618,
+    0 18px 28px #14171921;
+  padding: 9px;
+  background: #293035;
+  overflow: hidden;
+}
+.match .grid.chess,
+.match .grid.checkers {
+  gap: 0;
+  max-width: min(500px, 58vh);
+  border: 6px solid #4e3e33;
+  background: #352921;
+}
+.match .checkered .square {
+  border-radius: 0;
+  background: #f6dfb9;
+}
+.match .checkered .shade {
+  background: #997456;
+}
+.match .selected {
+  box-shadow: inset 0 0 0 3px #ed6240;
+}
+.match .legal::after {
+  inset: 36%;
+  box-shadow: 0 0 0 2px #fff;
+}
+.match .legal:not(:empty)::after {
+  inset: 3%;
+  border: 3px solid #fa6847;
+  background: transparent;
+}
+.tokenArt {
+  width: 93%;
+  height: 93%;
+  pointer-events: none;
+}
+.match .tic {
+  gap: 6px;
+  background: var(--ink);
+  max-width: 380px;
+}
+.match .tic .square {
+  background: #fff6df;
+  border-radius: 13px;
+}
+.match .tic .tokenArt {
+  width: 80%;
+}
+.match .stones .square {
+  border-radius: 0;
+}
+.match .go9,
+.match .gomoku {
+  background: #d6a86e;
+  gap: 0;
+}
+.match .go9 .square,
+.match .gomoku .square {
+  background:
+    linear-gradient(
+      90deg,
+      transparent calc(50% - 0.5px),
+      #765231 0 calc(50% + 0.5px),
+      transparent 0
+    ),
+    linear-gradient(
+      transparent calc(50% - 0.5px),
+      #765231 0 calc(50% + 0.5px),
+      transparent 0
+    );
+}
+.match .reversi {
+  background: #24382e;
+}
+.match .reversi .square {
+  background: #439774;
+}
+.match .connect4 {
+  background: #4971ae;
+  gap: 5px;
+}
+.match .connect4 .square {
+  background: #1b3250;
+  border-radius: 50%;
+  box-shadow: inset 0 4px #1118;
+}
+.airfield {
+  max-width: 460px;
+  width: 100%;
+  filter: drop-shadow(0 5px 0 #192123);
+}
+.match .lane {
+  font-size: 14px;
+  gap: 6px;
+}
+.match .lane b {
+  margin-right: auto;
+}
+.match.Cards .stage,
+.match.Tiles .stage,
+.match[data-game="bluff"] .stage,
+.match[data-game="liarsdice"] .stage {
+  background:
+    radial-gradient(#ffffff0b 1px, transparent 1px) 0 0/5px 5px,
+    radial-gradient(ellipse at center, #226659, #103c39);
+  color: #fcf9ed;
+}
+.match.Tiles .stage {
+  background:
+    radial-gradient(#ffffff12 1px, transparent 1px) 0 0/8px 8px,
+    linear-gradient(140deg, #38516d, #202f44);
+}
+.match:is(.Cards, .Tiles, [data-game="bluff"], [data-game="liarsdice"])
+  .stage
+  p {
+  color: #e3eeea;
+}
+.match .stage :is(.soft, .stat, input, select) {
+  color: var(--ink);
+}
+.match .mini {
+  box-shadow:
+    0 3px #dad2c4,
+    0 5px 0 #111b,
+    0 10px 16px #0002;
+  border: 1px solid #2224;
+  border-radius: 8px;
+}
+.match .standard {
+  position: relative;
+  min-width: 54px;
+  height: 78px;
+  font-family: Georgia, serif;
+}
+.standard strong,
+.standard small {
+  position: absolute;
+  line-height: 1;
+  font-size: 17px;
+}
+.standard strong {
+  top: 4px;
+  left: 5px;
+}
+.standard small {
+  right: 5px;
+  bottom: 4px;
+  transform: rotate(180deg);
+}
+.standard b {
+  font-size: 31px;
+}
+.match .ivory {
+  width: 56px;
+  height: 78px;
+  box-shadow:
+    0 3px #ddd2bc,
+    0 7px #3b9189,
+    0 10px #15171870;
+}
+.ivory small {
+  font-size: 11px;
+}
+.ivory .tokenArt {
+  height: 40px;
+}
+.match .chosen {
+  transform: translateY(-8px);
+  outline: 3px solid #ffb445;
+}
+.chips {
+  width: 135px;
+}
+.match .die {
+  background: #fff7ec;
+  color: #131d25;
+  box-shadow:
+    0 4px #bdad97,
+    0 7px 12px #0002;
+}
+.match .die .tokenArt {
+  width: 36px;
+}
+.match .stage progress {
+  accent-color: #258863;
+  width: min(320px, 94%);
+  height: 10px;
+}
+.match[data-game="quiz"] .stage .actions:has(.soft) {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  width: min(100%, 520px);
+}
+.match[data-game="quiz"] .stage .actions .soft {
+  min-height: 70px;
+  background: var(--accent);
+  color: #191918;
+  border-radius: 18px;
+}
+.match[data-game="quiz"] .actions .soft:nth-child(2) {
+  background: #bbded6;
+}
+.match[data-game="quiz"] .actions .soft:nth-child(3) {
+  background: #ffcb98;
+}
+.match[data-game="quiz"] .actions .soft:nth-child(4) {
+  background: #b5caf7;
+}
+.bombGauge {
+  width: min(90%, 370px);
+  background: var(--faint);
+  height: 16px;
+  border-radius: 16px;
+  overflow: hidden;
+  position: relative;
+}
+.bombGauge i {
+  display: block;
+  position: absolute;
+  height: 100%;
+  background: #ed7156;
+}
+.match .paint {
+  border-radius: 50%;
+  height: 38px;
+  width: 38px;
+  min-height: 38px;
+}
+.paint i {
+  height: 29px;
+  width: 29px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+}
+.paint.using {
+  outline: 2px solid var(--ink);
+}
+.match .fuse {
+  height: 70px;
+  background: var(--faint);
+  box-shadow: inset 0 -5px #24252215;
+}
+.match .fuse.hot {
+  background: #ff714f;
+  box-shadow: 0 0 14px #ff714f55;
+}
+.match .merge,
+.match .snake,
+.match .orbit {
+  touch-action: none;
+}
+.match .merge {
+  gap: 6px;
+}
+.match .merge .block {
+  border-radius: 13px;
+  box-shadow: inset 0 -4px #0002;
+  font-size: 6cqw;
+}
+.match .orbit {
+  background:
+    radial-gradient(#ffffff3b 1px, transparent 1px) 0 0/18px 18px,
+    #20213b;
+}
+.match .orbit .block {
+  box-shadow: inset 0 -4px #0002;
+}
+.match .tray .block {
+  box-shadow: inset 0 -4px #8e7955;
+}
+.match .peer {
+  background: #f7caa1;
+}
+.match .mines .square:not(.cleared) {
+  box-shadow:
+    inset 0 3px #ffffff77,
+    inset 0 -4px #436aa43d;
+}
+.match .felt {
+  border: 9px solid #663f29;
+  box-shadow:
+    0 0 0 4px #241d19,
+    inset 0 0 20px #1116,
+    0 12px 24px #0002;
+  background: radial-gradient(#358571, #176250);
+  overflow: hidden;
+}
+.match .podium {
+  background:
+    radial-gradient(
+      ellipse at top,
+      color-mix(in srgb, var(--accent) 28%, transparent),
+      transparent 70%
+    ),
+    var(--panel);
+}
+@media (max-width: 920px) {
+  .match .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bench {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+  .match .stage {
+    min-height: 0;
+  }
+  .match .grid.chess,
+  .match .grid.checkers {
+    max-width: 480px;
+  }
+  .matchHead h1 {
+    font-size: 30px;
+  }
+}
+@media (max-width: 650px) {
+  .tools {
+    gap: 4px;
+  }
+  .tools .circle {
+    width: 36px;
+    min-height: 36px;
+    height: 36px;
+  }
+  .tools .network {
+    display: none;
+  }
+  main.wrap:has(.match) {
+    padding-top: 14px;
+  }
+  .matchHead {
+    gap: 9px;
+    margin-bottom: 14px;
+    position: relative;
+  }
+  .matchHead .gameMark {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+  }
+  .matchHead h1 {
+    font-size: clamp(18px, 5.6vw, 26px);
+    overflow-wrap: anywhere;
+  }
+  .matchHead small {
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+  .matchHead .sharing {
+    gap: 5px;
+    flex: none;
+  }
+  .matchHead .sharing button {
+    font-size: 0;
+    padding: 0;
+    width: 39px;
+    gap: 0;
+    min-height: 39px;
+  }
+  .matchStrip {
+    font-size: 10px;
+    padding: 13px;
+    gap: 5px;
+  }
+  .matchStrip span {
+    gap: 4px;
+  }
+  .bench {
+    grid-template-columns: 1fr;
+  }
+  .match .stage {
+    padding: 18px 9px;
+    gap: 14px;
+  }
+  .match .stage.table {
+    gap: 14px;
+  }
+  .bench aside {
+    padding: 15px;
+  }
+  .match .grid {
+    padding: 5px;
+    border-radius: 13px;
+  }
+  .match .grid.chess,
+  .match .grid.checkers {
+    border-width: 3px;
+  }
+  .match .standard {
+    min-width: 43px;
+    height: 64px;
+  }
+  .standard b {
+    font-size: 24px;
+  }
+  .standard small,
+  .standard strong {
+    font-size: 14px;
+  }
+  .match .actions {
+    gap: 7px;
+  }
+  .match .ivory {
+    width: 48px;
+    height: 66px;
+  }
+  .ivory small {
+    font-size: 10px;
+  }
+  .fieldGuide {
+    padding: 17px;
+  }
+  .fieldGuide p {
+    font-size: 14px;
+  }
+  .match .lane {
+    gap: 5px;
+  }
+  .match .lane b {
+    width: 100%;
+  }
+}
+@media (max-width: 360px) {
+  .tools .circle {
+    width: 32px;
+    min-height: 32px;
+    height: 32px;
+  }
+  .brand {
+    font-size: 18px;
+  }
+  .brand svg {
+    width: 29px;
+  }
+  .matchStrip {
+    letter-spacing: 0;
+  }
+}
+
+.match .chess .square {
+  position: relative;
+}
+.chess :is(.rankMark, .fileMark) {
+  position: absolute;
+  line-height: 1;
+  font-size: clamp(7px, 1vw, 10px);
+  color: #50331e;
+  font-weight: 900;
+  pointer-events: none;
+}
+.chess .shade small {
+  color: #fff2d2;
+}
+.rankMark {
+  left: 1px;
+  top: 1px;
+}
+.fileMark {
+  right: 1px;
+  bottom: 1px;
+}
+.match .mini.ivory {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  padding: 2px;
+  gap: 0;
+  overflow: hidden;
+}
+.match .ivory small {
+  white-space: nowrap;
+  font-size: 9px;
+  line-height: 12px;
+}
+.match .ivory svg {
+  height: 36px;
+  width: 32px;
+  flex-shrink: 0;
+}

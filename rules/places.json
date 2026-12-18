@@ -1,0 +1,130 @@
+[
+  {
+    "name": "Port",
+    "area": "Singapore Strait"
+  },
+  {
+    "name": "Lisbon",
+    "area": "Alfama"
+  },
+  {
+    "name": "Porto",
+    "area": "Ribeira"
+  },
+  {
+    "name": "Gazette",
+    "area": "World news"
+  },
+  {
+    "name": "Madrid",
+    "area": "Salamanca"
+  },
+  {
+    "name": "Seville",
+    "area": "Triana"
+  },
+  {
+    "name": "Suez",
+    "area": "Suez Canal"
+  },
+  {
+    "name": "Rome",
+    "area": "Trastevere"
+  },
+  {
+    "name": "Milan",
+    "area": "Brera"
+  },
+  {
+    "name": "Customs",
+    "area": "Border control"
+  },
+  {
+    "name": "Channel",
+    "area": "Channel Tunnel"
+  },
+  {
+    "name": "Mumbai",
+    "area": "Bandra"
+  },
+  {
+    "name": "Delhi",
+    "area": "Connaught Place"
+  },
+  {
+    "name": "Jaipur",
+    "area": "Pink City"
+  },
+  {
+    "name": "Panama",
+    "area": "Panama Canal"
+  },
+  {
+    "name": "Tokyo",
+    "area": "Shibuya"
+  },
+  {
+    "name": "Kyoto",
+    "area": "Gion"
+  },
+  {
+    "name": "Tax",
+    "area": "City treasury"
+  },
+  {
+    "name": "Sydney",
+    "area": "The Rocks"
+  },
+  {
+    "name": "Perth",
+    "area": "Northbridge"
+  },
+  {
+    "name": "Itaipu",
+    "area": "Itaipu Dam"
+  },
+  {
+    "name": "Toronto",
+    "area": "Yorkville"
+  },
+  {
+    "name": "Ottawa",
+    "area": "ByWard Market"
+  },
+  {
+    "name": "Montréal",
+    "area": "Old Montréal"
+  },
+  {
+    "name": "News",
+    "area": "World news"
+  },
+  {
+    "name": "London",
+    "area": "Mayfair"
+  },
+  {
+    "name": "Bristol",
+    "area": "Clifton"
+  },
+  {
+    "name": "Glasgow",
+    "area": "West End"
+  },
+  {
+    "name": "Bosporus",
+    "area": "Istanbul ferries"
+  },
+  {
+    "name": "New York",
+    "area": "Manhattan"
+  },
+  {
+    "name": "Miami",
+    "area": "South Beach"
+  },
+  {
+    "name": "Chicago",
+    "area": "The Loop"
+  }
+]

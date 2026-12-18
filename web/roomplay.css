@@ -1,0 +1,154 @@
+.roomPlay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 520px);
+  gap: 13px;
+  overflow-wrap: anywhere;
+}
+.roomPlay p {
+  margin: 0;
+  max-width: 40ch;
+}
+.roomPlay select,
+.roomPlay input {
+  max-width: 100%;
+  min-width: 0;
+}
+.rpRow,
+.rpStat,
+.roleSetup label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+.roleSetup,
+.rpRecap,
+.rpMore {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 21px;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+}
+.roleSetup label,
+.rpStat {
+  justify-content: space-between;
+  min-height: 38px;
+  gap: 6px;
+  text-align: left;
+}
+.table .roleSetup input[type="checkbox"] {
+  width: 22px;
+  min-height: 22px;
+  height: 22px;
+  accent-color: #098265;
+}
+.rpArt {
+  width: min(48%, 170px);
+  background: var(--accent);
+  border-radius: 22px;
+  overflow: hidden;
+}
+.rpArt svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.roomPlay summary {
+  cursor: pointer;
+  font-weight: 750;
+}
+.privateRole {
+  width: 100%;
+  padding: 13px;
+  border-radius: 18px;
+  box-shadow: inset 0 0 0 1px #9998;
+}
+.privateRole[open] {
+  background: #242427;
+  color: #fff9e7;
+}
+.privateRole[open] h3 {
+  color: #f9cd62;
+  font-size: 28px;
+  margin: 12px;
+}
+.privateRole[open] p {
+  color: #fff9e7;
+  margin: 12px auto;
+}
+.rpClock,
+.rpGoal {
+  background: var(--accent);
+  color: #151718;
+  display: grid;
+  gap: 4px;
+  border-radius: 26px;
+  padding: 24px;
+  width: 100%;
+  font-weight: 800;
+}
+.rpClock.rpNight {
+  background: #292947;
+  color: #d2c7ff;
+}
+.rpClock time,
+.rpGoal strong {
+  font-size: clamp(48px, 12vw, 78px);
+  line-height: 1.05;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+}
+.rpClock small,
+.roomPlay > small {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.roomPlay progress {
+  width: 100%;
+  height: 10px;
+  accent-color: #37b697;
+}
+.rpMore[open] summary,
+.rpRecap > b {
+  display: block;
+  margin-bottom: 12px;
+}
+.rpRow .rpCar {
+  display: grid;
+  gap: 6px;
+  flex: 1;
+  padding: 14px 5px;
+  background: #ffd675;
+  color: #191919;
+  border-radius: 18px;
+  box-shadow: 0 4px #a76534;
+}
+.rpCar:nth-child(2) {
+  background: #85ddcd;
+  box-shadow: 0 4px #288e82;
+}
+.rpCar:nth-child(3) {
+  background: #c9bef8;
+  box-shadow: 0 4px #745eb6;
+}
+.rpCar b {
+  font-size: 34px;
+}
+.rpCar strong {
+  font-size: 22px;
+}
+.rpCar span {
+  font-size: 13px;
+}
+.roomPlay .rpRow .soft,
+.roomPlay .rpRow .primary {
+  padding: 8px 12px;
+  font-size: 14px;
+}
+.roomPlay label {
+  max-width: 100%;
+}

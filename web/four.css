@@ -1,0 +1,251 @@
+.match:is([data-game="teamchess"], [data-game="superludo"]) .stage {
+  padding: 12px;
+  gap: 10px;
+}
+.quadBoard,
+.lBoard {
+  display: grid;
+  width: min(100%, 68vh, 680px);
+  aspect-ratio: 1;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  grid-template-rows: repeat(14, minmax(0, 1fr));
+  isolation: isolate;
+  container-type: inline-size;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #222b34;
+  margin: 0 auto;
+  box-shadow: 0 5px #12171a;
+}
+.quadBoard .voidCell {
+  background: radial-gradient(#ffffff19 1px, transparent 1px) center / 7px 7px;
+}
+.quadCell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border-radius: 0;
+}
+.quadCell:disabled,
+.lPawn:disabled {
+  opacity: 1;
+}
+.quadCell.ivory {
+  background: #fff0cf;
+}
+.quadCell.sand {
+  background: #a58168;
+}
+.quadCell.moved {
+  background: #f5ae79;
+}
+.quadCell.focus,
+.quadCell:enabled:hover {
+  background: #fce954;
+}
+.quadCell.inCheck {
+  background: #e33b48;
+}
+.quadCell.target:after {
+  position: absolute;
+  content: "";
+  width: 35%;
+  height: 35%;
+  background: #184f43;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px white;
+}
+.quadCell.target:has(svg):after {
+  width: 88%;
+  height: 88%;
+  border: 2px solid #bd213a;
+  background: none;
+}
+.quadCell .man {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  display: block;
+}
+.quadTeams,
+.lRoster,
+.lControls,
+.quadTeams > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.quadTeams {
+  font-size: 12px;
+  gap: 12px;
+  font-weight: 900;
+}
+.quadSeat {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  background: #222b34;
+  color: white;
+  border-radius: 13px;
+  padding: 5px 9px;
+  overflow-wrap: anywhere;
+}
+.quadSeat b {
+  color: var(--seat);
+}
+.quadSeat.lit {
+  color: #141619;
+  background: var(--seat);
+}
+.quadSeat.lit b {
+  color: inherit;
+}
+.lBoard {
+  grid-template-columns: repeat(15, 1fr);
+  grid-template-rows: repeat(15, 1fr);
+  background: #25323b;
+  padding: 4px;
+}
+.lBase {
+  background: var(--seat);
+  margin: 1px;
+  border-radius: 2cqw;
+  display: grid;
+  place-items: center;
+  font-size: 10cqw;
+  color: #202327;
+  box-shadow:
+    inset 0 0 0 1.2cqw #0001,
+    inset 0 0 0 1.6cqw #fff7;
+}
+.lCell {
+  display: grid;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  pointer-events: none;
+}
+.lStep,
+.lStar {
+  display: grid;
+  position: absolute;
+  inset: 0.13cqw;
+  place-items: center;
+  color: #282f38;
+  font-size: 4cqw;
+  border-radius: 0.55cqw;
+}
+.lStar {
+  color: white;
+}
+.pawnGroup {
+  position: absolute;
+  inset: -0.3cqw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+.lPawn {
+  min-height: 0;
+  min-width: 0;
+  border-radius: 50%;
+  flex: none;
+  pointer-events: auto;
+  width: 6.1cqw;
+  height: 6.1cqw;
+  padding: 0;
+  background: #15171b;
+  box-shadow: 0 0.6cqw #12131899;
+}
+.lPawn b {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  font-size: 3.1cqw;
+  color: #171718;
+  border: 0.38cqw solid #222;
+  box-shadow:
+    inset 0 -0.65cqw #0003,
+    inset 0 0.55cqw #fff7;
+}
+.lPawn.canMove {
+  outline: 0.65cqw solid white;
+  box-shadow: 0 0 0 1cqw #101718;
+  z-index: 4;
+  transform: scale(1.12);
+}
+.pawnGroup:has(:nth-child(2)) {
+  flex-wrap: wrap;
+  inset: -0.5cqw;
+}
+.pawnGroup:has(:nth-child(2)) .lPawn {
+  width: 3.6cqw;
+  height: 3.6cqw;
+}
+.pawnGroup:has(:nth-child(2)) b {
+  font-size: 2cqw;
+}
+.lControls {
+  margin-top: 6px;
+}
+.lControls button {
+  font-size: 13px;
+  min-height: 40px;
+  padding: 8px 12px;
+}
+@media (max-width: 640px) {
+  .match:is([data-game="teamchess"], [data-game="superludo"]) .stage {
+    padding: 10px 3px;
+  }
+  .quadTeams {
+    gap: 5px;
+  }
+  .quadSeat {
+    padding: 4px 6px;
+    font-size: 11px;
+  }
+  .quadTeams > div {
+    gap: 3px;
+  }
+}
+
+.match .table .quadBoard button.quadCell,
+.match .table .lBoard button.lPawn {
+  opacity: 1;
+}
+.quadBoard > .quadCell {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lControls .die {
+    animation: rollPawn 0.28s ease-out;
+  }
+  @keyframes rollPawn {
+    from {
+      transform: translateY(-9px) rotate(-110deg);
+    }
+  }
+}
+.pawnGroup:has(:nth-child(5)) {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  inset: -1cqw;
+}
+.pawnGroup:has(:nth-child(5)) .lPawn {
+  width: 2.55cqw;
+  height: 2.55cqw;
+}

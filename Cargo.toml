@@ -1,0 +1,30 @@
+[workspace]
+members = ["src-tauri"]
+default-members = ["."]
+resolver = "2"
+
+[package]
+name = "opengame"
+version = "0.10.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+axum = {version="0.8", features=["ws"]}
+tokio = {version="1", features=["full"]}
+serde = {version="1", features=["derive"]}
+serde_json = "1"
+rand = "0.8"
+uuid = {version="1", features=["v4"]}
+if-addrs = "0.14"
+include_dir = "0.7"
+mime_guess = "2"
+open = "5"
+rquickjs = "0.11"
+
+[profile.dev]
+debug = 0
+
+[profile.dev.package.rquickjs-sys]
+opt-level = 3
+

@@ -1,0 +1,284 @@
+.dock:has(.shiftPicker) {
+  flex-wrap: wrap;
+}
+.shiftPicker {
+  flex: 1 0 100%;
+  grid-column: 1/-1;
+  display: flex;
+  gap: 4px;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  border-radius: 16px;
+  padding: 4px;
+}
+.shiftPicker button {
+  flex: 1;
+  font-size: 14px;
+  padding: 10px 0;
+  border-radius: 13px;
+  color: inherit;
+}
+.shiftPicker .picked {
+  background: #baf1d6;
+  color: #102822;
+  font-weight: 800;
+}
+.shiftPicker button:disabled {
+  opacity: 1;
+}
+.match[data-game="flip"] .stage:has(.shift) {
+  padding: 0;
+}
+.shift {
+  width: 100%;
+  padding: clamp(12px, 2vw, 26px);
+  background: radial-gradient(ellipse at top, #286c60, #0c302e);
+  color: #fff9ea;
+  overflow-wrap: anywhere;
+}
+.shift.night {
+  background: radial-gradient(ellipse at top, #53417e, #14142e);
+}
+.shift.overdrive {
+  background: radial-gradient(ellipse at top, #81403a, #311d26);
+}
+.shift .fxMeta,
+.shift .fxSeats,
+.fxCenter,
+.fxBtns,
+.hand.fxHand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.shift .fxMeta {
+  justify-content: space-between;
+  font-size: 13px;
+  text-align: left;
+}
+.fxMeta > span {
+  opacity: 0.84;
+}
+.fxSeats {
+  margin: 14px auto 0;
+}
+.fxSeats > span {
+  border-radius: 18px;
+  padding: 5px 10px;
+  background: #0003;
+  font-size: 12px;
+}
+.fxSeats b {
+  padding-left: 4px;
+}
+.fxSeats .on {
+  background: #fff5d7;
+  color: #111;
+}
+.fxCenter {
+  padding: 24px 0 10px;
+  gap: clamp(10px, 4vw, 32px);
+  background: radial-gradient(#ffffff18 1px, transparent 1px) center/9px 9px;
+}
+.fxCard,
+.fxDeck {
+  width: clamp(74px, 9vw, 104px);
+  aspect-ratio: 0.69;
+  border: 3px solid #fff7e5;
+  border-radius: 12px;
+  box-shadow:
+    0 3px #c6c1b4,
+    0 6px 10px #0004;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px;
+  color: #18181a;
+  position: relative;
+  overflow: hidden;
+  font-weight: 900;
+  line-height: 1;
+}
+.fc0 {
+  background: #ff8e79;
+}
+.fc1 {
+  background: #ffda62;
+}
+.fc2 {
+  background: #66e2ae;
+}
+.fc3 {
+  background: #85c8ff;
+}
+.fc4 {
+  background: conic-gradient(
+    from 45deg,
+    #ffda62 25%,
+    #66e2ae 25% 50%,
+    #85c8ff 50% 75%,
+    #ff8e79 75%
+  );
+}
+.fxCard small {
+  color: #17171a !important;
+  align-self: start;
+  font-size: 12px;
+}
+.fxCard strong {
+  display: grid;
+  place-items: center;
+  font-size: clamp(31px, 4vw, 45px);
+  border-radius: 50%;
+  width: 86%;
+  aspect-ratio: 1;
+  background: #fff9eab5;
+  letter-spacing: -0.07em;
+  transform: rotate(-9deg);
+}
+.fxCard em {
+  font-size: 11px;
+  font-style: normal;
+}
+.fxDeck {
+  justify-content: center;
+  gap: 7px;
+  background: repeating-linear-gradient(125deg, #22242a 0 5px, #343541 5px 8px);
+  box-shadow:
+    0 3px #37343e,
+    0 5px #fff9eb,
+    0 8px #37343e,
+    0 10px #fff9eb;
+  color: #fff;
+  font-size: 16px;
+}
+.fxDeck:disabled {
+  opacity: 0.8;
+}
+.fxDeck span {
+  background: #ffffed;
+  color: #151515;
+  padding: 8px 4px;
+  border-radius: 7px;
+  transform: rotate(-9deg);
+}
+.fxDeck small {
+  font-size: 10px;
+}
+.fxColor {
+  font-weight: 800;
+  color: #17191b;
+  border-radius: 18px;
+  padding: 7px 12px;
+  font-size: 13px;
+}
+.shift h3 {
+  font-size: 17px;
+  margin: 16px 0 10px;
+}
+.shift .fxBtns {
+  margin-bottom: 14px;
+}
+.fxBtns button {
+  min-height: 38px;
+}
+.hand.fxHand {
+  gap: 10px 7px;
+  padding: 14px 0;
+  width: 100%;
+  margin: 0;
+}
+.fxHand .fxCard {
+  width: clamp(58px, 7vw, 78px);
+  padding: 4px;
+  border-width: 2px;
+  border-radius: 9px;
+}
+.fxHand .fxCard strong {
+  font-size: clamp(23px, 3.3vw, 32px);
+}
+.fxHand .fxCard em {
+  font-size: 10px;
+}
+.fxHand .play {
+  padding: 0;
+  background: none;
+}
+.fxHand .play:enabled {
+  box-shadow: 0 0 0 3px #fff9ce;
+  transform: translateY(-4px);
+  border-radius: 9px;
+}
+.fxHand .play:disabled {
+  opacity: 0.69;
+}
+.shift .fxHand .play:hover:enabled {
+  transform: translateY(-9px) rotate(-3deg);
+}
+.shift p,
+.shift details {
+  font-size: 13px;
+  line-height: 1.45;
+  margin: 8px auto 0;
+}
+.shift summary {
+  cursor: pointer;
+}
+.wildPick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.wildPick button {
+  border-radius: 16px;
+  color: #201d20;
+  padding: 24px 8px;
+  font-weight: 800;
+}
+@media (max-width: 620px) {
+  .dock:has(.shiftPicker) .primary {
+    grid-row: 3;
+  }
+  .shiftPicker button {
+    font-size: 12px;
+  }
+  .shift .fxMeta {
+    font-size: 12px;
+  }
+  .fxCenter {
+    gap: 12px;
+  }
+  .fxColor {
+    padding: 6px;
+  }
+  .fxHand .fxCard {
+    width: clamp(52px, 14.7vw, 68px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fxCenter > .fxCard {
+    animation: dealShift 0.24s ease-out;
+  }
+  @keyframes dealShift {
+    from {
+      transform: translate(20%, -12%) rotate(12deg);
+      opacity: 0.45;
+    }
+  }
+}
+
+.night .fxCard {
+  border-color: #d4bdff;
+  box-shadow:
+    0 0 14px #b382f866,
+    0 3px #50486d;
+}
+.night .fxCard strong {
+  background: #19132f;
+  color: #fff3db;
+}
+.night .fxDeck {
+  background: repeating-linear-gradient(130deg, #30224a 0 6px, #624493 6px 8px);
+}

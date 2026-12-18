@@ -1,0 +1,725 @@
+.catalog {
+  align-items: start;
+  grid-template-columns: minmax(0, 2.5fr) minmax(300px, 1fr);
+}
+.catalog aside {
+  position: sticky;
+  top: 16px;
+}
+.catalog .shelf {
+  min-width: 0;
+}
+.catalog .picks {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+.catalog .pick {
+  padding: 16px 0 22px;
+  border-radius: 25px;
+  justify-content: flex-start;
+}
+.catalog .cardTop {
+  padding: 0 16px;
+}
+.catalog .tag {
+  font-size: 10px;
+  padding: 6px 11px;
+}
+.catalog .radio {
+  width: 27px;
+  height: 27px;
+}
+.catalog .gameTitle {
+  font-size: clamp(22px, 2.05vw, 29px);
+  margin-top: auto;
+}
+.catalog .long {
+  font-size: clamp(19px, 1.65vw, 24px);
+}
+.catalog .meta {
+  font-size: 13px;
+  gap: 5px;
+  margin-top: 8px;
+}
+.catalog .meta b {
+  margin: 0 1px;
+}
+.catalog .poster {
+  max-height: 185px;
+}
+.catalog .gameTitle,
+.catalog .meta {
+  padding-inline: 7%;
+}
+.catalog .pick[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 3px var(--paper),
+    0 0 0 5.5px var(--ink);
+}
+.catalog .scan {
+  margin-top: 12px;
+}
+.browse,
+.find,
+.filters,
+.activeGame {
+  display: flex;
+  align-items: center;
+}
+.browse {
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.filters {
+  gap: 6px;
+  overflow: auto;
+  scrollbar-width: thin;
+  flex: 1;
+  padding: 3px 0;
+}
+.filters button,
+.find {
+  min-height: 39px;
+  padding: 0 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  white-space: nowrap;
+  font-size: 14px;
+  border-radius: 50px;
+}
+.filters [aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.find {
+  gap: 7px;
+}
+.find input {
+  margin: 0;
+  padding: 0;
+  width: 112px;
+  font-size: 14px;
+  min-height: 37px;
+  background: none;
+  border: none;
+}
+.find:focus-within {
+  outline: 2px solid var(--ink);
+}
+.find input:focus {
+  outline: none;
+}
+.empty {
+  grid-column: 1/-1;
+  text-align: center;
+  padding: 50px;
+}
+.dock {
+  position: sticky;
+  bottom: 16px;
+  z-index: 3;
+  margin-top: 26px;
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+  box-shadow:
+    0 12px 50px #0002,
+    0 0 0 1px var(--line);
+}
+.activeGame {
+  font-size: 21px;
+  font-weight: 720;
+  letter-spacing: -0.04em;
+  gap: 10px;
+}
+.activeGame i {
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 100%;
+  box-shadow: inset 0 0 0 1px #0001;
+}
+.table {
+  gap: 16px;
+  padding: 24px;
+  min-height: 460px;
+}
+.table h3 {
+  font-size: 24px;
+  letter-spacing: -0.04em;
+}
+.table p {
+  max-width: 100%;
+  font-size: 15px;
+}
+.table input,
+.table select {
+  width: auto;
+  max-width: 100%;
+  margin: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+}
+.table input[type="number"] {
+  width: 90px;
+}
+.table .soft,
+.table .primary {
+  font-size: 15px;
+  padding: 10px 17px;
+  min-height: 44px;
+}
+.actions,
+.lane {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  max-width: 100%;
+}
+.stat {
+  padding: 6px 12px;
+  font-weight: 600;
+  font-size: 13px;
+  border-radius: 14px;
+  background: var(--panel);
+}
+.lane {
+  background: var(--panel);
+  padding: 10px;
+  border-radius: 18px;
+  width: 100%;
+}
+.stat,
+.lane b {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.table .lane button {
+  font-size: 13px;
+  padding: 6px 10px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 2px;
+  width: min(100%, 455px);
+  background: #262626;
+  padding: 6px;
+  border-radius: 14px;
+  container-type: inline-size;
+}
+.square,
+.block,
+.lot {
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  line-height: 1;
+  border-radius: 4px;
+  position: relative;
+  color: #191918;
+  background: #fff7e7;
+  font-size: calc(74cqw / var(--cols));
+  font-weight: 750;
+}
+.square:focus-visible,
+.block:focus-visible {
+  outline-offset: -4px;
+  z-index: 1;
+}
+.shade {
+  background: #c4b5a1;
+}
+.lightPiece {
+  color: white;
+  text-shadow: 0 1px 2px #0008;
+  -webkit-text-stroke: 1.4px #211e1c;
+}
+.stones .square {
+  background: var(--accent);
+  font-size: calc(107cqw / var(--cols));
+}
+.tic {
+  max-width: 330px;
+  gap: 4px;
+}
+.tic .square {
+  font-size: 20cqw;
+  background: var(--accent);
+}
+.selected,
+.grid .selected {
+  background: #ffae7e !important;
+}
+.square.legal::after {
+  content: "";
+  position: absolute;
+  inset: 30%;
+  border-radius: 100%;
+  background: #ed613f;
+  box-shadow: 0 0 0 2px white;
+}
+.grid .dead {
+  opacity: 0.45;
+}
+.grid .fixed {
+  background: #e5e2d9;
+  color: #68655a;
+}
+.grid.sudoku {
+  gap: 1px;
+}
+.sudoku .square {
+  font-size: 5.4cqw;
+}
+.sudoku .square:nth-child(3n) {
+  border-right: 2px solid #222;
+}
+.sudoku .square:nth-child(27n + 19),
+.sudoku .square:nth-child(27n + 20),
+.sudoku .square:nth-child(27n + 21),
+.sudoku .square:nth-child(27n + 22),
+.sudoku .square:nth-child(27n + 23),
+.sudoku .square:nth-child(27n + 24),
+.sudoku .square:nth-child(27n + 25),
+.sudoku .square:nth-child(27n + 26),
+.sudoku .square:nth-child(27n + 27) {
+  border-bottom: 2px solid #222;
+}
+.mines .square {
+  background: #b9d6ff;
+  font-size: 5cqw;
+}
+.mines .cleared {
+  background: #f5f4ee;
+}
+.grid.sea {
+  max-width: 315px;
+}
+.sea .square {
+  background: #c3e5ff;
+}
+.sea .hit,
+.sea .ship {
+  background: #ffb89d;
+}
+.grid.home {
+  max-width: 150px;
+  padding: 4px;
+}
+.city {
+  max-width: 420px;
+}
+.city .lot {
+  font-size: 3.2cqw;
+  flex-direction: column;
+  gap: 5px;
+}
+.merge {
+  max-width: 355px;
+}
+.merge .block {
+  font-size: 7cqw;
+}
+.orbit {
+  max-width: 275px;
+}
+.orbit .block {
+  font-size: 9cqw;
+  border-radius: 50%;
+}
+.tray .block {
+  flex-direction: column;
+  font-size: 7cqw;
+  gap: 0;
+}
+.tray small {
+  font-size: 3cqw;
+  color: #333;
+}
+.fuse {
+  width: 17px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--panel);
+}
+.fuse.hot {
+  background: #ff714f;
+}
+.die {
+  display: grid;
+  place-items: center;
+  background: var(--panel);
+  border-radius: 16px;
+  box-shadow: 0 3px 0 #0003;
+  min-width: 48px;
+  height: 54px;
+  padding: 6px;
+  font-size: 25px;
+}
+.mini {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  min-width: 47px;
+  height: 68px;
+  background: #fffaf0;
+  border: 1.8px solid #191918;
+  color: #191918;
+  box-shadow: 0 2px 0 #191918;
+  border-radius: 9px;
+  font-size: 21px;
+  font-weight: 760;
+  padding: 4px;
+}
+.mini small {
+  color: inherit;
+  font-weight: 700;
+  font-size: 14px;
+}
+.mini.red {
+  color: #b73119;
+}
+.mini.backside {
+  background:
+    radial-gradient(#fff4 1px, transparent 1.5px) center/7px 7px,
+    #1d1d1d;
+  color: white;
+}
+.selectcard {
+  border-radius: 10px;
+}
+.chosen {
+  transform: translateY(-5px);
+  outline: 3px solid #3363d9;
+  outline-offset: 1px;
+}
+.table button:disabled:not(.square) {
+  opacity: 0.54;
+}
+.snake,
+.pad,
+.felt {
+  width: 100%;
+  max-width: 610px;
+  background: #1f2425;
+  border: 5px solid #1c1c1b;
+  border-radius: 16px;
+}
+.felt {
+  background: #428267;
+  touch-action: none;
+  cursor: crosshair;
+}
+.pad {
+  background: white;
+  touch-action: none;
+  stroke-width: 5;
+  fill: none;
+  stroke: #191918;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.table .direction {
+  font-size: 26px;
+  min-width: 55px;
+  background: var(--panel);
+}
+dialog p + p {
+  margin-top: 14px;
+}
+@media (hover: hover) {
+  .square:not(:disabled):hover,
+  .filters button:not([aria-pressed="true"]):hover {
+    background: #ffd494;
+    color: black;
+  }
+  .selectcard:not(.chosen):hover {
+    transform: translateY(-2px);
+  }
+}
+@media (max-width: 1180px) {
+  .catalog .picks {
+    gap: 16px;
+  }
+  .catalog .meta {
+    font-size: 12px;
+    gap: 3px;
+  }
+  .catalog .gameTitle {
+    font-size: 22px;
+  }
+  .catalog .long {
+    font-size: 18px;
+  }
+  .catalog .cardTop {
+    padding: 0 12px;
+  }
+  .filters button {
+    padding: 0 11px;
+  }
+}
+@media (min-width: 921px) and (max-width: 1050px) {
+  .catalog .picks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 920px) {
+  .catalog {
+    grid-template-columns: 1fr;
+  }
+  .catalog aside {
+    position: static;
+    grid-row: 1;
+    padding: 12px 16px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 12px;
+  }
+  .catalog .playerHead {
+    padding: 0;
+    gap: 8px;
+    border: 0;
+  }
+  .catalog .playerHead h2 {
+    font-size: 18px;
+  }
+  .catalog .list {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    overflow-x: auto;
+  }
+  .catalog .seat {
+    min-height: 46px;
+    white-space: nowrap;
+    gap: 8px;
+  }
+  .catalog .seatName {
+    min-width: max-content;
+  }
+  .catalog .face {
+    width: 34px;
+    height: 34px;
+  }
+  .catalog .addBot {
+    margin: 0;
+    padding: 0 12px;
+    min-width: 108px;
+    font-size: 14px;
+  }
+  .catalog .scan {
+    display: none;
+  }
+  .dock .activeGame {
+    font-size: 17px;
+  }
+  .dock {
+    gap: 10px;
+  }
+  .catalog .badge {
+    display: none;
+  }
+  .catalog .shelf {
+    grid-row: 2;
+  }
+}
+@media (max-width: 700px) {
+  .catalog .picks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+  }
+  .catalog .pick {
+    padding: 12px 0 16px;
+    border-radius: 20px;
+  }
+  .catalog .pick[aria-pressed="true"] {
+    box-shadow:
+      0 0 0 2px var(--paper),
+      0 0 0 4px var(--ink);
+  }
+  .catalog .cardTop {
+    padding: 0 10px;
+  }
+  .catalog .gameTitle {
+    font-size: 5.1vw;
+  }
+  .catalog .long {
+    font-size: 4.15vw;
+  }
+  .catalog .meta {
+    font-size: 12px;
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+  .catalog .meta b {
+    flex-basis: 100%;
+    height: 0;
+  }
+  .catalog .radio {
+    width: 22px;
+    height: 22px;
+  }
+  .catalog .tag {
+    font-size: 9px;
+    padding: 5px 8px;
+  }
+  .browse {
+    margin-bottom: 14px;
+    gap: 7px;
+  }
+  .find {
+    padding: 0 10px;
+  }
+  .find input {
+    width: 68px;
+    font-size: 12px;
+  }
+  .filters button {
+    padding: 0 11px;
+    font-size: 13px;
+  }
+  .dock {
+    grid-template-columns: 1fr auto;
+    display: grid;
+    bottom: 6px;
+    gap: 4px 8px;
+    padding: 10px 13px;
+  }
+  .dock .progress {
+    margin: 0;
+    font-size: 12px;
+    text-align: left;
+  }
+  .dock .primary {
+    grid-column: 2;
+    grid-row: 2;
+    min-width: 120px;
+    font-size: 13px;
+    min-height: 42px;
+    padding: 0 12px;
+    gap: 8px;
+  }
+  .dock .soft {
+    font-size: 13px;
+    min-height: 32px;
+  }
+  .dock .activeGame {
+    font-size: 16px;
+    gap: 5px;
+  }
+  .dock .activeGame i {
+    width: 12px;
+    height: 12px;
+  }
+  .catalog aside {
+    gap: 7px;
+    padding: 9px 13px;
+  }
+  .catalog .playerHead h2 {
+    display: none;
+  }
+  .catalog .seat {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .catalog .seatName small {
+    display: none;
+  }
+  .catalog .count {
+    font-size: 12px;
+    padding: 5px 9px;
+  }
+  .table {
+    padding: 18px 9px;
+    min-height: 325px;
+  }
+  .table .soft,
+  .table .primary {
+    font-size: 14px;
+    padding: 10px 14px;
+  }
+  .table .direction {
+    font-size: 22px;
+  }
+  .actions {
+    gap: 6px;
+  }
+  .mini {
+    min-width: 39px;
+    height: 55px;
+    font-size: 16px;
+  }
+  .mini small {
+    font-size: 12px;
+  }
+  .table h3 {
+    font-size: 21px;
+  }
+  .square {
+    border-radius: 2px;
+  }
+  .grid {
+    padding: 4px;
+    gap: 1px;
+  }
+  .table input {
+    font-size: 16px;
+  }
+}
+@media (max-width: 370px) {
+  .find input {
+    width: 44px;
+  }
+  .catalog .addBot {
+    min-width: 85px;
+    padding: 0;
+    font-size: 12px;
+  }
+  .dock .activeGame {
+    font-size: 14px;
+  }
+  .catalog .meta {
+    font-size: 11px;
+  }
+}
+
+@media (min-width: 1150px) {
+  .filters button {
+    padding: 0 10px;
+    font-size: 13px;
+  }
+  .find input {
+    width: 85px;
+  }
+}
+
+.man {
+  width: 92%;
+  height: 92%;
+}
+.grid.chess,
+.grid.checkers {
+  max-width: min(100%, 51vh);
+}
+.table .stat {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 920px) {
+  .grid.chess,
+  .grid.checkers {
+    max-width: 430px;
+  }
+}
+
+.table.replaying #guide {
+  visibility: hidden;
+}
+.table.replaying .actions {
+  opacity: 0.5;
+}
