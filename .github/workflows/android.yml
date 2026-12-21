@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 89aa84adc551ac942b456d6cab3554ba3ea0fdae
+
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -24,9 +24,9 @@ jobs:
         run: |
           rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
           echo "NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
-          ls "$ANDROID_NDK_LATEST_HOME/toolchains"
+          echo "BINDGEN_EXTRA_CLANG_ARGS_aarch64_linux_android=--sysroot=$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/sysroot --target=aarch64-linux-android24" >> "$GITHUB_ENV"
           sudo apt-get update -qq
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libclang-dev
       - run: npm ci
       - run: npm run android:init
       - name: Build ARM64
@@ -37,4 +37,5 @@ jobs:
           path: src-tauri/gen/android/app/build/outputs/apk/**/release/*.apk
           if-no-files-found: error
           retention-days: 1
+
 
