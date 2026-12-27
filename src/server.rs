@@ -50,6 +50,17 @@ struct Server {
     room: Mutex<Snapshot>,
     changed: watch::Sender<u64>,
     invites: Vec<String>,
+    relay: Option<Value>,
+}
+
+fn relay_config() -> Option<Value> {
+    let url = std::env::var("OPENGAME_TURN_URL").ok()?;
+    if !(url.starts_with("turn:") || url.starts_with("turns:")) {
+        return None;
+    }
+    let username = std::env::var("OPENGAME_TURN_USERNAME").ok()?;
+    let credential = std::env::var("OPENGAME_TURN_PASSWORD").ok()?;
+    Some(json!({"urls":url,"username":username,"credential":credential}))
 }
 
 pub async fn launch(port: u16) -> std::io::Result<String> {
@@ -68,6 +79,7 @@ pub async fn launch(port: u16) -> std::io::Result<String> {
         room: Mutex::new(room),
         changed: watch::channel(0).0,
         invites,
+        relay: relay_config(),
     });
     let clock = state.clone();
     tokio::spawn(async move {
@@ -115,11 +127,24 @@ async fn asset(uri: Uri) -> Response {
     let Some(file) = ASSETS.get_file(if path.is_empty() { "index.html" } else { path }) else {
         return StatusCode::NOT_FOUND.into_response();
     };
+    if path == "OpenGame-Join.html" {
+        return (
+            [
+                ("content-type", "application/octet-stream"),
+                (
+                    "content-disposition",
+                    "attachment; filename=OpenGame-Join.html",
+                ),
+            ],
+            file.contents(),
+        )
+            .into_response();
+    }
     let mime = mime_guess::from_path(file.path())
         .first_or_octet_stream()
         .to_string();
     ([("content-type",mime.as_str()),("cache-control","no-store"),("referrer-policy","no-referrer"),
-        ("content-security-policy","default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ws:; frame-ancestors 'none'; base-uri 'none'")],file.contents()).into_response()
+        ("content-security-policy","default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ws: wss://0.peerjs.com; frame-ancestors 'none'; base-uri 'none'")],file.contents()).into_response()
 }
 async fn upgrade(
     ws: WebSocketUpgrade,
@@ -143,6 +168,8 @@ async fn upgrade(
 }
 #[derive(Deserialize)]
 struct Hello {
+    #[serde(default)]
+    online: bool,
     token: Option<String>,
     room: String,
     name: Option<String>,
@@ -171,7 +198,12 @@ async fn session(mut ws: WebSocket, state: Arc<Server>) {
     let mut updates = state.changed.subscribe();
     let mut room = state.room.lock().await;
     let result = match hello.token {
-        Some(t) if room.seat(&t).is_some() && hello.room == room.code => Ok(t),
+        Some(t)
+            if hello.room == room.code
+                && room.seat(&t).is_some_and(|i| !hello.online || i != 0) =>
+        {
+            Ok(t)
+        }
         Some(_) => Err("Seat expired. Join again."),
         None => room.join(&hello.room, hello.name.unwrap_or_default()),
     };
@@ -192,13 +224,25 @@ async fn session(mut ws: WebSocket, state: Arc<Server>) {
 
     let mut pulse = tokio::time::interval(Duration::from_secs(10));
     let mut alive = tokio::time::Instant::now();
+    let invites = if hello.online {
+        &[][..]
+    } else {
+        &state.invites[..]
+    };
+    let mut relay = state.relay.as_ref().filter(|_| idx == 0 && !hello.online);
     loop {
         tokio::select! {
             _=updates.changed()=>{
                 let room=state.room.lock().await;
                 let seat=room.seat(&token).filter(|&i|room.seats[i].connection==Some(id));
                 let msg=match seat{
-                    Some(i)=>json!({"state":room.view(i),"token":token,"invites":state.invites}),
+                    Some(i)=>{
+                        let mut msg = json!({"state":room.view(i),"token":token,"invites":invites});
+                        if let Some(config) = relay.take() {
+                            msg["relay"] = config.clone();
+                        }
+                        msg
+                    },
                     None=>json!({"replaced":true})
                 };
                 drop(room);

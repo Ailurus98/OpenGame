@@ -8,6 +8,15 @@ import "./style.css";
 import "./catalog.css";
 import QRCode from "qrcode";
 import { avatar, icon, logo, matrix, poster } from "./art";
+import {
+  hostOnline,
+  joinOnline,
+  localSocket,
+  newCode,
+  validCode,
+  type Link,
+  type Status,
+} from "./online";
 
 type Seat = { name: string; bot: boolean; online: boolean; avatar: number };
 import {
@@ -65,8 +74,20 @@ const app = document.querySelector<HTMLElement>("#app")!;
 const modal = document.querySelector("dialog")!;
 const toast = document.querySelector<HTMLElement>("#toast")!;
 const param = new URLSearchParams(location.search);
-let code = param.get("room")?.toUpperCase() || "";
-const key = () => "opengame-" + code;
+const guestOnly = document.documentElement.hasAttribute("data-guest");
+let localCode = guestOnly ? "" : param.get("room")?.toUpperCase() || "";
+const initialOnline = guestOnly
+  ? location.hash.slice(1)
+  : param.get("online") || "";
+let remote = guestOnly || validCode(initialOnline);
+let code = validCode(initialOnline) ? initialOnline : localCode;
+let relay: RTCIceServer | undefined;
+const key = () => (remote ? "online-seat-" : "opengame-") + code;
+let onlineCode = "",
+  status: Status | undefined,
+  stopHosting: (() => void) | undefined;
+let joinName = "",
+  failures = 0;
 function get(k: string) {
   try {
     return localStorage.getItem(k);
@@ -79,13 +100,13 @@ function set(k: string, v: string) {
     localStorage.setItem(k, v);
   } catch {}
 }
-let token = location.hash.slice(1) || get(key()) || "";
-if (location.hash) {
+let token = (!remote && location.hash.slice(1)) || get(key()) || "";
+if (location.hash && !guestOnly) {
   set(key(), token);
   history.replaceState(null, "", location.pathname + location.search);
 }
 let state: State | undefined,
-  socket: WebSocket | undefined,
+  socket: Link | undefined,
   retry = 0,
   toastId = 0;
 let invites: string[] = [],
@@ -119,7 +140,7 @@ const escape = (s: string) =>
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
 const title = (word: boolean) => (word ? "Secret Word" : "Flipshift");
-const host = () => state?.you === 0;
+const host = () => !remote && state?.you === 0;
 const name = (i: number) => escape(state!.seats[i].name);
 const btn = (id: string, label: string, cls = "", attrs = "") =>
   `<button type="button" data-do="${id}" class="${cls}" ${attrs}>${label}</button>`;
@@ -162,18 +183,27 @@ function updateQR() {
 }
 function connect(who?: string) {
   clearTimeout(retry);
-  const ws = (socket = new WebSocket("ws://" + location.host + "/ws"));
-  ws.onopen = () =>
-    ws.send(
-      JSON.stringify({ room: code, token: token || undefined, name: who }),
-    );
-  ws.onmessage = (event) => {
+  const hello = JSON.stringify({
+    room: code,
+    token: token || undefined,
+    name: who,
+  });
+  const ws = (socket = remote
+    ? joinOnline(code, hello, receive, lost)
+    : localSocket());
+  if (ws instanceof WebSocket) {
+    ws.onopen = () => ws.send(hello);
+    ws.onmessage = (event) => receive(event.data);
+    ws.onclose = () => lost("Could not reach the host. Check your Wi-Fi.");
+  }
+  function receive(raw: string) {
     if (ws !== socket) return;
-    const msg = JSON.parse(event.data);
+    const msg = JSON.parse(raw);
     if (msg.denied || msg.replaced) {
       socket = undefined;
       ws.close();
       state = undefined;
+      stopHosting?.();
       busy = false;
       modal.close();
       if (msg.denied) {
@@ -191,6 +221,8 @@ function connect(who?: string) {
       return;
     }
     const next: State = msg.state;
+    if (remote && (next.code !== code || next.you === 0))
+      throw Error("Invalid guest view");
     if (state && next.seq < state.seq) return;
     if (!state || state.round.phase !== next.round.phase) {
       revealed = false;
@@ -213,11 +245,17 @@ function connect(who?: string) {
       setTimeout(() => tick(960), 190);
     }
     state = next;
+    failures = 0;
     if (changeTable) window.scrollTo(0, 0);
     busy = false;
     token = msg.token;
     set(key(), token);
-    invites = msg.invites;
+    invites = remote ? [] : msg.invites;
+    if (host() && !status) {
+      if (msg.relay) relay = msg.relay;
+      const prior = get("hosting-" + localCode);
+      if (prior && validCode(prior)) enableOnline(prior);
+    }
     if (!invites.includes(url)) {
       url =
         invites.find((u) => u.startsWith(location.origin + "/")) ||
@@ -227,32 +265,62 @@ function connect(who?: string) {
       updateQR();
     }
     render();
-  };
-  ws.onclose = () => {
+  }
+  function lost(message: string) {
     if (ws !== socket) return;
+    socket = undefined;
     busy = false;
     revealed = false;
-    if (token) {
+    if (token && (!remote || ++failures <= 4)) {
       busy = true;
       render();
-      retry = window.setTimeout(() => connect(), 1400);
-    } else render("Could not reach the host. Check your Wi-Fi.");
-  };
+      retry = window.setTimeout(() => connect(), 1400 * Math.max(1, failures));
+    } else {
+      state = undefined;
+      modal.close();
+      render(message);
+    }
+  }
 }
 function act(type: string, extra = {}) {
-  if (socket?.readyState === WebSocket.OPEN && !busy)
+  if (
+    socket &&
+    !busy &&
+    (!(socket instanceof WebSocket) || socket.readyState === WebSocket.OPEN)
+  )
     socket.send(JSON.stringify({ type, ...extra }));
   else notify("Reconnecting to the host…");
 }
 function header() {
-  return `<header><div class="wrap top"><div class="brand">${logo}OpenGame</div><div class="tools"><span class="network"><i class="${busy ? "offline" : ""}"></i>${busy ? "Connecting…" : "Local network"}</span>${screenButton()}${circle("appearance", dark ? "sun" : "moon", dark ? "Switch to light mode" : "Switch to dark mode")}${circle("sound", sound ? "sound" : "mute", sound ? "Mute sound" : "Turn on sound")}${circle("settings", "settings", "Settings")}</div></div></header>`;
+  const label = busy
+    ? "Connecting…"
+    : remote
+      ? "Online room"
+      : status === "ready"
+        ? "Hosting online"
+        : status === "retrying"
+          ? "Reconnecting…"
+          : "Local network";
+  return `<header><div class="wrap top"><div class="brand">${logo}OpenGame</div><div class="tools"><span class="network"><i class="${busy || status === "retrying" ? "offline" : ""}"></i>${label}</span>${screenButton()}${circle("appearance", dark ? "sun" : "moon", dark ? "Switch to light mode" : "Switch to dark mode")}${circle("sound", sound ? "sound" : "mute", sound ? "Mute sound" : "Turn on sound")}${circle("settings", "settings", "Settings")}</div></div></header>`;
+}
+function onlineForm(error = "") {
+  return `<form id="onlineJoin">
+    <label>Online code<input name="code" required autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16" placeholder="ABCD 2345" value="${remote ? code : ""}"></label>
+    <label>Your name<input name="player" required maxlength="18" autocomplete="nickname" placeholder="Enter your name" value="${escape(joinName)}"></label>
+    <p role="alert">${escape(error)}</p>
+    <button class="primary" ${busy ? "disabled" : ""}>${busy ? "Connecting…" : "Join room"}${icon("arrow")}</button>
+    <p>Ask the host to choose Host online. You can use different Wi-Fi networks or mobile data.</p>
+    ${remote && (!guestOnly || code) ? btn("home", guestOnly ? "Clear code" : "Back to my lobby", "soft wide") : ""}
+    </form>`;
 }
 function join(error: string) {
+  if (remote)
+    return `<section class="glass join"><h1>Join by code</h1>${onlineForm(error)}</section>`;
   return `<section class="glass join"><div class="miniArt">${poster(true)}</div><h1>Join the game</h1>
  <form id="join"><label>Room code<input name="code" required maxlength="5" pattern="[A-Za-z2-9]{5}" value="${escape(code)}" autocomplete="off"></label><label>Your name<input name="player" required maxlength="18" autocomplete="nickname" placeholder="Enter your name"></label>
  ${error ? `<p role="alert">${escape(error)}</p>` : ""}
  <button class="primary" ${busy ? "disabled" : ""}>${busy ? "Connecting…" : "Join room"}${icon("arrow")}</button></form>
- <p>Use the same Wi-Fi or hotspot as the host.</p></section>`;
+ <p>Use the same Wi-Fi or hotspot as the host.</p>${btn("joinOnline", "Join by online code", "soft wide")}</section>`;
 }
 function players(s: State, lobby: boolean) {
   const r = s.round;
@@ -279,9 +347,30 @@ function players(s: State, lobby: boolean) {
   return `<aside class="glass"><div class="playerHead"><h2>Players</h2><span class="count">${Math.min(s.seats.length, entry(s.game).max)} <span>/ ${entry(s.game).max}</span></span></div>
  <div class="list">${rows}${Array.from({ length: empty }, () => `<div class="seat waiting"><span>${icon("person", 19)}</span>Open seat</div>`).join("")}</div>
  ${s.game !== "mafia" && lobby && host() && s.seats.length < entry(s.game).max ? btn("bot", icon("plus") + "Add bot", "addBot") : ""}
- ${lobby ? btn("invite", `${url ? `<span class="qr">${qr}</span>` : icon("wifi")}<span>${url ? "Scan to join" : "Network help"}<small>${url ? "Same Wi-Fi or hotspot" : "No LAN address found"}</small></span>${icon("expand", 17)}`, "scan") : ""}</aside>`;
+ ${lobby && !remote ? btn("invite", `${url ? `<span class="qr">${qr}</span>` : icon("wifi")}<span>${url ? "Scan to join" : "Network help"}<small>${url ? "Same Wi-Fi or hotspot" : "No LAN address found"}</small></span>${icon("expand", 17)}`, "scan") : ""}</aside>`;
 }
 const help = () => btn("help", icon("book") + "How to play", "soft");
+function roomControls() {
+  if (remote)
+    return (
+      btn("home", icon("back") + "Leave room", "soft") +
+      btn("code", code + icon("copy", 16), "primary")
+    );
+  if (!host()) return btn("invite", icon("invite") + "Invite", "primary");
+  const online =
+    status === "ready"
+      ? onlineCode
+      : status === "starting"
+        ? "Connecting…"
+        : status === "retrying"
+          ? "Reconnecting…"
+          : "Host online";
+  return (
+    (!stopHosting ? btn("joinOnline", "Join by code", "soft") : "") +
+    btn("online", icon("users") + online, "primary") +
+    btn("invite", icon("invite") + "Invite", "soft")
+  );
+}
 function lobby(s: State) {
   const g = entry(s.game),
     min = g.min,
@@ -297,7 +386,7 @@ function lobby(s: State) {
         : host()
           ? "Ready to play"
           : "Waiting for host";
-  return `<div class="heading"><h1>Game lobby</h1><div class="sharing">${btn("code", `<span class="codeLabel">Room code</span>${matrix(code)}${icon("copy", 17)}`, "code", 'aria-label="Copy room code ' + code + '"')}${btn("invite", icon("invite") + "Invite", "primary")}</div></div>
+  return `<div class="heading"><h1>Game lobby</h1><div class="sharing roomControls">${roomControls()}</div></div>
  <div class="layout catalog"><div class="shelf">${library(s.game, host(), s.seats.length)}</div>${players(s, true)}</div>
  <div class="bar glass dock">${s.game === "flip" ? settings(s) : ""}<div class="activeGame"><i style="background:${accent(s.game)}"></i>${g.title}</div>${help()}<span class="progress">${message}</span>
  ${host() ? btn("start", "Start game" + icon("arrow"), "primary", need > 0 || away ? "disabled" : "") : ""}</div>`;
@@ -390,12 +479,56 @@ function dialog(title: string, body: string) {
   modal.innerHTML = `<div class="dialogTop"><h2>${title}</h2>${circle("close", "close", "Close")}</div>${body}`;
   if (!modal.open) modal.showModal();
 }
+function onlineDialog() {
+  const ready = status === "ready";
+  const failed = status === "failed" || status === "taken";
+  const message =
+    status === "taken"
+      ? "That code is busy. Try a new code."
+      : status === "failed"
+        ? "Couldn’t reach the online service. Check your internet or use a Wi-Fi invite."
+        : status === "retrying"
+          ? "Reconnecting to the online service…"
+          : "Getting an online code…";
+  dialog(
+    "Host online",
+    `<div class="onlinePanel" aria-live="polite">
+    ${
+      ready
+        ? `<button data-do="onlineCopy" class="onlineCode" aria-label="Copy online code ${onlineCode}">${onlineCode.slice(0, 4)} ${onlineCode.slice(4)} ${icon("copy")}</button>
+      <p>Friends open OpenGame, choose <b>Join by code</b> and enter these 8 characters and their name.</p>
+      <p>They can also open the <a href="/OpenGame-Join.html" download>guest file</a> in a browser. Send them the file and code separately.</p>`
+        : `<p>${message}</p>${failed ? btn("online", "Try again", "primary wide") : ""}`
+    }
+    <p>Keep this window open. Online play uses PeerJS to connect devices across networks. Share the code only with friends.</p>
+    ${btn("offline", ready ? "Stop online play" : "Use local network only", "soft wide")}
+    </div>`,
+  );
+}
+function enableOnline(value: string) {
+  if (!host()) return;
+  status = "starting";
+  onlineCode = value;
+  stopHosting = hostOnline(localCode, value, relay, (next) => {
+    status = next;
+    if (next === "ready") set("hosting-" + localCode, value);
+    if (next === "failed" || next === "taken") {
+      stopHosting = undefined;
+      set("hosting-" + localCode, "");
+      if (!modal.open)
+        notify("Online hosting unavailable. Select Host online to retry.");
+    }
+    if (modal.open && modal.querySelector(".onlinePanel")) onlineDialog();
+    render();
+  });
+}
 function invite() {
   dialog(
     "Invite players",
-    `${
+    `${host() ? btn("online", icon("users") + (status === "ready" ? "Online code · " + onlineCode : "Host online"), "primary wide inviteOnline") : ""}
+    ${
       url
-        ? `<div class="qr">${qr}</div><div class="bigcode">${matrix(code)}</div><p>Scan on the same Wi-Fi or hotspot.</p>
+        ? `<div class="qr">${qr}</div><div class="bigcode">${btn("code", matrix(code) + icon("copy", 16), "code", 'aria-label="Copy Wi-Fi code ' + code + '"')}</div><p>Scan or use this code on the same Wi-Fi or hotspot.</p>
  ${invites.length > 1 ? `<label>Host address<select id="address">${invites.map((u) => `<option ${u === url ? "selected" : ""} value="${u}">${new URL(u).host}</option>`).join("")}</select></label>` : ""}
  <input aria-label="Invite link" readonly value="${url}">${btn("copy", icon("link") + "Copy link", "primary wide")}`
         : "<p>Connect to Wi-Fi or enable a hotspot, then restart the host.</p>"
@@ -458,7 +591,7 @@ document.addEventListener("click", (e) => {
     case "settings":
       dialog(
         "Settings",
-        `<label>Appearance<select id="theme"><option value="light">Light</option><option value="dark" ${dark ? "selected" : ""}>Dark</option></select></label><p>OpenGame runs on your local network. Keep the host awake and this window open during play.</p>`,
+        `<label>Appearance<select id="theme"><option value="light">Light</option><option value="dark" ${dark ? "selected" : ""}>Dark</option></select></label>${remote ? btn("home", "Leave online room", "soft wide") : stopHosting ? btn("online", "Manage online play", "soft wide") : "<p>Keep the host awake and this window open during play.</p>"}`,
       );
       break;
     case "close":
@@ -466,6 +599,34 @@ document.addEventListener("click", (e) => {
       break;
     case "reload":
       location.reload();
+      break;
+    case "joinOnline":
+      joinName =
+        state && state.seats[state.you].name !== "Player 1"
+          ? state.seats[state.you].name
+          : "";
+      dialog("Join by code", onlineForm());
+      break;
+    case "home":
+      if (remote) switchRoom("", "");
+      break;
+    case "online":
+      if (!host()) return;
+      if (!stopHosting)
+        enableOnline(status === "failed" ? onlineCode : newCode());
+      onlineDialog();
+      render();
+      break;
+    case "onlineCopy":
+      copy(onlineCode);
+      break;
+    case "offline":
+      stopHosting?.();
+      stopHosting = undefined;
+      status = undefined;
+      set("hosting-" + localCode, "");
+      modal.close();
+      render();
       break;
     case "invite":
       invite();
@@ -562,6 +723,33 @@ document.addEventListener("click", (e) => {
       act(id);
   }
 });
+function switchRoom(destination: string, player: string) {
+  clearTimeout(retry);
+  const previous = socket;
+  socket = undefined;
+  previous?.close();
+  modal.close();
+  modal.replaceChildren();
+  state = undefined;
+  revealed = false;
+  failures = 0;
+  calledAt = -1;
+  remote = guestOnly || !!destination;
+  code = destination || localCode;
+  joinName = player;
+  const query = new URLSearchParams();
+  if (localCode) query.set("room", localCode);
+  if (remote) query.set("online", code);
+  history.replaceState(
+    null,
+    "",
+    guestOnly ? "#" + destination : location.pathname + "?" + query,
+  );
+  token = get(key()) || "";
+  busy = !!destination || !!token;
+  render();
+  if (busy) connect(player);
+}
 document.addEventListener("submit", (e) => {
   e.preventDefault();
   const form = e.target as HTMLFormElement;
@@ -571,8 +759,18 @@ document.addEventListener("submit", (e) => {
     (form.elements.namedItem("player") as HTMLInputElement).focus();
     return;
   }
-  if (form.id === "join") {
-    code = String(data.get("code")).toUpperCase();
+  if (form.id === "onlineJoin") {
+    const destination = String(data.get("code"))
+      .toUpperCase()
+      .replace(/[\s-]/g, "");
+    if (!validCode(destination)) {
+      form.querySelector('[role="alert"]')!.textContent =
+        "Enter the 8-character code from Host online.";
+      return;
+    }
+    switchRoom(destination, player);
+  } else if (form.id === "join") {
+    localCode = code = String(data.get("code")).toUpperCase();
     history.replaceState(null, "", "/?room=" + code);
     token = get(key()) || "";
     busy = true;
@@ -588,8 +786,7 @@ document.addEventListener("visibilitychange", () => {
     revealed = false;
     render();
   }
-  if (!document.hidden && token && socket?.readyState === WebSocket.CLOSED)
-    connect();
+  if (!document.hidden && token && !socket && busy) connect();
 });
 bindLibrary(() => {
   if (state?.round.phase === "lobby") render();

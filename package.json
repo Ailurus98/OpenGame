@@ -4,10 +4,11 @@
   "version": "0.10.0",
   "type": "module",
   "scripts": {
-    "build": "node scripts/rules.mjs && tsc --noEmit && vite build",
+    "build": "node scripts/rules.mjs && tsc --noEmit && vite build && node scripts/guest.mjs",
     "dev": "npm run build && cargo run -- --open",
     "test": "npm run build && node tests/catalog.cjs && node tests/matches.cjs && node tests/four.cjs && node tests/fleet.cjs && node tests/roomplay.cjs && node tests/city.cjs && node tests/bots.cjs && cargo test",
     "test:e2e": "npm run build && cargo build && node tests/play.mjs",
+    "test:online": "npm run build && cargo build && node tests/online.mjs && node tests/online.mjs --guest",
     "tauri": "tauri",
     "android:init": "node scripts/android.mjs",
     "postinstall": "tauri icon web/logo.svg",
@@ -16,6 +17,7 @@
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.2.0",
+    "peerjs": "^1.5.5",
     "qrcode": "^1.5.4"
   },
   "devDependencies": {

@@ -190,6 +190,72 @@ main {
 .sharing {
   gap: 24px;
 }
+.sharing.roomControls {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.onlinePanel,
+#onlineJoin {
+  display: grid;
+  gap: 14px;
+  text-align: left;
+}
+#onlineJoin input {
+  margin-bottom: 0;
+}
+#onlineJoin [name="code"] {
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  font-size: 20px;
+}
+#onlineJoin [role="alert"]:empty {
+  display: none;
+}
+#onlineJoin [role="alert"] {
+  color: #c35435;
+}
+.dark #onlineJoin [role="alert"] {
+  color: var(--peach);
+}
+.onlinePanel p, #onlineJoin p {
+  font-size: 15px;
+}
+.onlinePanel a {
+  color: var(--ink);
+  font-weight: 650;
+}
+.onlineCode {
+  padding: 20px 10px;
+  background: var(--peach);
+  color: #191918;
+  font: bold clamp(24px, 7vw, 34px) monospace;
+  letter-spacing: .04em;
+  border-radius: 18px;
+}
+.inviteOnline {
+  margin-bottom: 16px;
+}
+.bigcode {
+  text-align: center;
+}
+@media (max-width: 900px) {
+  .heading:has(.roomControls) {
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+}
+@media (max-width: 660px) {
+  .sharing.roomControls {
+    gap: 6px;
+  }
+  .roomControls button {
+    flex: 1 0 auto;
+    padding-inline: 9px;
+  }
+  .roomControls svg {
+    display: none;
+  }
+}
 .primary,
 .soft {
   min-height: 52px;
