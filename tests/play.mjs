@@ -39,7 +39,8 @@ try {
       return r.abort();
     });
     await p.goto(link);
-    await p.locator(".stayWindow").click();
+    if (await p.locator(".stayWindow").isVisible())
+      await p.locator(".stayWindow").click();
     return p;
   }
   const action = (p, k) => p.locator('[data-do="' + k + '"]');
@@ -86,7 +87,8 @@ try {
   assert.equal(words.filter((w) => w === "Impostor").length, 1);
   assert.equal(new Set(words).size, 2);
   await pages[1].reload();
-  await pages[1].locator(".stayWindow").click();
+  if (await pages[1].locator(".stayWindow").isVisible())
+    await pages[1].locator(".stayWindow").click();
   for (const p of pages) await click(p, "clue");
   for (const [i, p] of pages.entries())
     await click(p, "vote-" + (i === spy ? (i + 1) % 4 : spy));
@@ -107,7 +109,8 @@ try {
   pages[2] = reopened;
   reopened.setDefaultTimeout(6000);
   await reopened.goto(invite);
-  await reopened.locator(".stayWindow").click();
+  if (await reopened.locator(".stayWindow").isVisible())
+    await reopened.locator(".stayWindow").click();
   assert.equal(await pages[2].locator(".hand").textContent(), hand);
   async function finish(ps) {
     const turns = ps.map((p) =>

@@ -31,7 +31,8 @@ try {
       fullPage: true,
     });
   await p.goto(url);
-  await p.click(".stayWindow");
+  if (await p.locator(".stayWindow").isVisible())
+    await p.click(".stayWindow");
   await p.fill("#search", "24 Game");
   assert.equal(await p.locator(".pick").count(), 0);
   await p.fill("#search", "Battleship");

@@ -28,7 +28,8 @@ try {
     p.on("pageerror", (e) => errors.push(String(e)));
     p.setDefaultTimeout(15000);
     await p.goto(link);
-    await p.locator(".stayWindow").click();
+    if (await p.locator(".stayWindow").isVisible())
+      await p.locator(".stayWindow").click();
     if (seats.length) {
       await p.locator("input[name=player]").fill("Guest " + seats.length);
       await p.locator("#join button").click();

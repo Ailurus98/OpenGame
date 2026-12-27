@@ -60,5 +60,7 @@ export function askFullscreen(notify: (message: string) => void) {
       void toggle();
     }
   });
-  if (!active()) prompt.showModal();
+  const mobile = matchMedia("(max-width: 660px), (pointer: coarse)").matches ||
+    /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if (!mobile && !active()) prompt.showModal();
 }

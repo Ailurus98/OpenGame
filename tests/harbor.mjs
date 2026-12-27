@@ -39,7 +39,8 @@ try {
   };
   const act = (name) => p.getByRole("button", { name, exact: true }).click();
   await p.goto(url);
-  await p.locator(".stayWindow").click();
+  if (await p.locator(".stayWindow").isVisible())
+    await p.locator(".stayWindow").click();
   await p.fill("#search", "Monopoly");
   await click("game-city");
   await click("bot");

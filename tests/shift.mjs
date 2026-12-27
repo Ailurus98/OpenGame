@@ -26,7 +26,8 @@ try {
   const shot = (k) =>
     p.screenshot({ path: "test-results/shift-" + k + ".png", fullPage: true });
   await p.goto(url);
-  await p.click(".stayWindow");
+  if (await p.locator(".stayWindow").isVisible())
+    await p.click(".stayWindow");
   await p.fill("#search", "UNO");
   await click("flip");
   await click("bot");

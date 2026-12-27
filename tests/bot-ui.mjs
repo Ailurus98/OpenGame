@@ -20,7 +20,8 @@ try {
   page.on("pageerror", (e) => errors.push(String(e)));
   page.setDefaultTimeout(5200);
   await page.goto(url);
-  await page.locator(".stayWindow").click();
+  if (await page.locator(".stayWindow").isVisible())
+    await page.locator(".stayWindow").click();
   const click = (id) =>
     page
       .locator('[data-do="' + id + '"]')
