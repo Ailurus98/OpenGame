@@ -32,6 +32,7 @@ let chosen: number[] = [];
 let flag = false,
   shown = false,
   prior = "",
+  promotion = "q",
   aim = 0;
 let send: (m: Data) => void, refresh: () => void;
 const pick = (
@@ -189,6 +190,10 @@ document.addEventListener("click", (e) => {
   const el = (e.target as Element).closest<HTMLButtonElement>("[data-choice]");
   if (el && !el.disabled) actions[Number(el.dataset.choice)]?.();
 });
+document.addEventListener("change", (e) => {
+  if (e.target instanceof HTMLSelectElement && e.target.id === "promote")
+    promotion = e.target.value;
+});
 document.addEventListener("keydown", (e) => {
   if (
     document.querySelector("dialog[open]") ||
@@ -216,6 +221,11 @@ function board(id: string, v: Data, mine: boolean) {
   const data = tic ? v.board : v.board.flat(),
     w = tic ? 3 : v.board[0].length;
   const xy = (i: number) => ({ row: Math.floor(i / w), col: i % w });
+  const forced =
+    id === "checkers" && mine && v.mustCapture
+      ? v.legalMoves[0]?.from
+      : undefined;
+  const origin = forced ? forced.row * w + forced.col : chosen[0];
   const cells = data
     .map((c: any, i: number) => {
       const { row: r, col } = xy(i);
@@ -242,7 +252,7 @@ function board(id: string, v: Data, mine: boolean) {
       const valid = (v.legalMoves || []).some((m: any) =>
         chess
           ? (m.from?.row ?? m.fromRow) * w + (m.from?.col ?? m.fromCol) ===
-              chosen[0] &&
+              origin &&
             (m.to?.row ?? m.toRow) === r &&
             (m.to?.col ?? m.toCol) === col
           : m.row === r && m.col === col,
@@ -254,7 +264,7 @@ function board(id: string, v: Data, mine: boolean) {
         "square",
         chess && (r + col) % 2 ? "shade" : "",
         side === 1 && !["chess"].includes(id) ? "lightPiece" : "",
-        chosen[0] === i ? "selected" : "",
+        origin === i ? "selected" : "",
         valid ? "legal" : "",
         dead ? "dead" : "",
       ].join(" ");
@@ -272,11 +282,11 @@ function board(id: string, v: Data, mine: boolean) {
               toggle(i, true);
               return;
             }
-            if (chosen.length)
+            if (origin != null)
               send({
-                from: xy(chosen[0]),
+                from: xy(origin),
                 to: xy(i),
-                promote: input("promote") || "q",
+                promote: promotion,
               });
           } else
             send(
@@ -288,14 +298,24 @@ function board(id: string, v: Data, mine: boolean) {
             );
         },
         cls,
-        !mine && !scoring,
+        (!mine && !scoring) || (!!forced && !valid),
         desc,
       );
     })
     .join("");
   let controls = "";
   if (id === "chess" && v.winner == null)
-    controls = `<label>Promote to <select id="promote"><option value="q">Queen</option><option value="r">Rook</option><option value="b">Bishop</option><option value="n">Knight</option></select></label>`;
+    controls = `<label>Promote to <select id="promote">${Object.entries({
+      q: "Queen",
+      r: "Rook",
+      b: "Bishop",
+      n: "Knight",
+    })
+      .map(
+        ([value, label]) =>
+          `<option value="${value}" ${promotion === value ? "selected" : ""}>${label}</option>`,
+      )
+      .join("")}</select></label>`;
   if (go && v.winner == null)
     controls = scoring
       ? line("Mark dead groups, then accept the score.") +
@@ -658,7 +678,11 @@ function games(s: State, v: Data, who: (i: number) => string) {
       );
     case "sudoku":
       return (
-        line(v.lives + " lives · " + v.hints + " hints") +
+        line(
+          v.eliminated
+            ? "Out this round"
+            : v.lives + " lives · " + v.hints + " hints",
+        ) +
         grid(
           9,
           v.board
@@ -676,21 +700,23 @@ function games(s: State, v: Data, who: (i: number) => string) {
                       ? "peer"
                       : "") +
                   (c.given ? " fixed" : ""),
-                !!c.value,
+                v.eliminated || !!c.value,
                 "Cell " + (i + 1),
               ),
             )
             .join(""),
           "sudoku",
         ) +
-        (chosen.length
-          ? digits(9, (val) => ({
-              val,
-              row: Math.floor(chosen[0] / 9),
-              col: chosen[0] % 9,
-            }))
-          : line("Select an empty cell.")) +
-        move("Hint", { type: "hint" }, "soft", !v.hints)
+        (v.eliminated
+          ? ""
+          : chosen.length
+            ? digits(9, (val) => ({
+                val,
+                row: Math.floor(chosen[0] / 9),
+                col: chosen[0] % 9,
+              }))
+            : line("Select an empty cell.")) +
+        move("Hint", { type: "hint" }, "soft", v.eliminated || !v.hints)
       );
     case "minesweeper":
       return (
@@ -912,7 +938,7 @@ function games(s: State, v: Data, who: (i: number) => string) {
                 take("Clear", { type: "clear" }) +
                 take("Skip", { type: "skip" }),
             )
-          : textAnswer("Your guess", "guess", "Guess"))
+          : textAnswer("Your guess", "guess", "Guess", turn))
       );
     case "undercover":
       return (
@@ -1142,14 +1168,17 @@ function games(s: State, v: Data, who: (i: number) => string) {
       return "";
   }
 }
-function textAnswer(label: string, key: string, action: string) {
+function textAnswer(label: string, key: string, action: string, turn: number) {
   return row(
-    `<input id="answer" aria-label="${label}" placeholder="${label}" maxlength="96" autocomplete="off">` +
+    `<input id="answer" data-turn="${turn}" aria-label="${label}" placeholder="${label}" maxlength="96" autocomplete="off">` +
       pick(action, () => send({ [key]: input("answer") }), "primary"),
   );
 }
 function result(id: string, v: Data, who: (i: number) => string) {
   const w = v.winner;
+  if (id === "blackjack" && w === -2) return "Dealer wins!";
+  if ((id === "sudoku" || id === "numberbomb") && w === -2)
+    return "Out of lives";
   if (id === "texas" && v.showdownWinners?.length > 1)
     return "Pot shared by " + v.showdownWinners.map(who).join(", ");
   if (id === "oldmaid") return who(v.loser) + " held the last card";
@@ -1183,6 +1212,9 @@ export function table(
     turn = s.round.turn,
     finish = s.round.phase === "finished";
   const stamp = [
+    s.code,
+    s.match,
+    s.you,
     s.game,
     s.round.phase,
     turn,
@@ -1194,6 +1226,7 @@ export function table(
   if (prior !== stamp) {
     chosen = [];
     shown = false;
+    promotion = "q";
     aim = 0;
     flag = false;
     prior = stamp;
@@ -1263,7 +1296,18 @@ export function table(
             .map((h: Data) => line(who(h.player)) + rack(h.cards))
             .join("")
         : s.game === "blackjack"
-          ? line("Dealer · " + v.dealerLabel) + rack(v.dealerHand)
+          ? line("Dealer · " + v.dealerLabel) +
+            rack(v.dealerHand) +
+            line("Your total · " + v.handTotals[s.you].total) +
+            rack(v.hands[s.you]) +
+            row(
+              v.chips
+                .map(
+                  (chips: number, i: number) =>
+                    `<span class="stat">${who(i)} · ${chips} chips</span>`,
+                )
+                .join(""),
+            )
           : s.game === "werewolf"
             ? row(
                 v.roles
@@ -1347,6 +1391,8 @@ document.addEventListener("pointerdown", (e) => {
   el.onpointerup = () => {
     el.onpointermove = null;
     el.onpointerup = null;
+    // A single SVG point has no stroke. A zero-length round stroke draws a dot.
+    if (path.length === 2) path.push(x, y);
     send({ type: "stroke", path, ink });
   };
 });

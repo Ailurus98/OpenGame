@@ -1,18 +1,33 @@
 # OpenGame
 
-An offline game room for up to 12 people. Browse [48 games and variants](GAMES.md), including solo puzzles, card tables, party games and board games. One person hosts and plays. Friends scan a QR or open a link in a browser. The host serves the interface, rules, font and word pack. No guest install, accounts, internet service, relay or service worker.
+A game room for up to 12 people. Browse [48 games and variants](GAMES.md), including solo puzzles, card tables, party games and board games. One person hosts and plays. Friends can join by online code or use a QR invite on the same Wi-Fi. Local play works offline.
+
+## Join by code
+
+1. The host opens OpenGame and selects **Host online**. In the Windows online bundle, extract the ZIP and run **Launch Web.cmd**. Keep the terminal and host tab open.
+2. Share the eight-character code with friends. Tap the code to copy it. Keep the private host URL to yourself.
+3. Friends select **Join by code** in their own OpenGame lobby. Anyone without the app can open **OpenGame-Join.html** in a WebRTC browser such as Chrome. The host can download this file from the online dialog and share it. Open the saved file in a browser that allows scripts, outside any attachment preview.
+4. Enter the code and a name, then select **Join room**. No IP address, port or matching Wi-Fi is needed. Once everyone is seated, the host selects **Start game**.
+
+Refresh in the same browser to resume a seat. Use **Leave room** to return to your own lobby. Disconnected seats stay reserved until the host removes them. To end online access, tap the code in the host lobby and choose **Stop online play**. LAN guests can keep playing.
+
+### How online play connects
+
+The host and each guest contact [PeerJS Cloud](https://peerjs.com/server/cloud) for signalling and Google STUN for network discovery. The first five characters locate the host. The host checks the full code over WebRTC before connecting the guest to a separate local game session. The host still runs the rules and sees the full game. Share codes with trusted friends. Direct peers can learn each other's IP addresses.
+
+If a room cannot be found, check that **Host online** shows an eight-character code. The five-character Wi-Fi code only works through a local invite. If a network blocks peer connections, try mobile data or a different Wi-Fi network. [PeerJS discontinued its public TURN relay](https://github.com/orgs/peers/discussions/1172). For a host with a TURN service, set `OPENGAME_TURN_URL` (a `turn:` or `turns:` URL), `OPENGAME_TURN_USERNAME` and `OPENGAME_TURN_PASSWORD` in the host process environment before launch. The host browser automatically considers that relay alongside direct routes. These credentials go only to the private host seat. The guest file contains no relay credentials.
 
 ## Play
 
 **Fog Fleet** uses a 12 × 12 chart. Place seven ships privately or shuffle them. Each sonar sweep scans nine squares and spends one turn. Switch between Radar and My fleet, or zoom in before firing.
 
-**Mafia** needs 4–12 people on the same network. Everyone uses a phone, including the host. With five or more people, the host can moderate and see the role list. Otherwise the host plays with a private role. Handle the night and debate in person, then open voting. The host can mark players out and rerun a tied vote. Only totals appear on the clients. As with other private games, use a host you trust.
+**Mafia** needs 4–12 people. Everyone uses a phone, including the host. With five or more people, the host can moderate and see the role list. Otherwise the host plays with a private role. Handle the night and debate in person, then open voting. The host can mark players out and rerun a tied vote. Only totals appear on the clients. As with other private games, use a host you trust.
 
 **Trials** contains three original games for 2–12 seats. Search for Signal 100, Pulse Grid or Last Train. All support bots.
 
-Each fresh page asks whether to enter fullscreen. Choose Continue in window to decline. Use the expand icon in the header to switch during play. On unsupported browsers, continue in the window.
+Mobile devices open directly into the game or join screen. Desktop browsers ask whether to enter fullscreen. Use the expand icon in the header to switch during play.
 
-Run **OpenGame-0.10.0.exe** on Windows if you have the portable build. To build from source, use Node 22.14+, npm, current stable Rust with a C compiler and a platform linker in a writable development directory. Windows needs Visual Studio C++ build tools and a Windows SDK. Installation and initial compilation require network access.
+Run **OpenGame-0.11.0.exe** on Windows if you have the portable build. To build from source, use Node 22.14+, npm, current stable Rust with a C compiler and a platform linker in a writable development directory. Windows needs Visual Studio C++ build tools and a Windows SDK. Installation and initial compilation require network access.
 
 ```sh
 npm ci
@@ -21,13 +36,15 @@ npm run dev
 
 Use `npm.cmd` in PowerShell if scripts are restricted. The command builds the interface, embeds it into Rust, starts Axum on port 8787 and opens a private host tab. Keep the terminal open. Ctrl+C ends the room. Set `$env:PORT="0"` in PowerShell first for a free port. After building, run `target/debug/opengame.exe --open` on Windows or `./target/debug/opengame --open` on Unix for offline startup. Rebuild after edits.
 
+### Play offline
+
 1. Connect to Wi-Fi or enable a reachable hotspot before launch. Keep the host awake and in front.
 2. Use the pencil to set your name. Search by title or select a category. **Fits room** shows games that accommodate everyone. Choose a game. **Invite** enlarges the QR and offers a copyable LAN link. Choose the host's Wi-Fi or hotspot address if several adapters appear. Keep the private terminal URL and host browser address to yourself.
 3. Guests open the invite and choose a name. If they open the numeric LAN address and port directly, they can enter the five-character code. Use separate devices or browser profiles. Two tabs in a profile share one seat.
 4. Select **Start game**. Choose **Add bot** in any game except in-person Mafia to fill a free seat. Repeat up to the table limit. Search for World Tour, Mumbai, Harbor City or Monopoly and select Monopoly-style. Add up to five bots. Choose a match length in the center of the board before rolling. Inspect any space to see its price, ownership and actions. The Activity tab shows net worth and recent transactions. Bots use local strategies and scripted party actions. Return to **Lobby** to change games or remove missing players. Humans keep their seats and names. Switching games removes bots. If the table is smaller than the group, the first seats play while the others wait privately in the same room. **Play again** deals a fresh round.
 5. Use Tab and Enter or Space to select controls. Some actions, including drawing and aiming pool shots, need touch or a mouse. System reduced motion is respected. Sound and theme are local preferences.
 
-### Connection help
+### Local connection help
 
 Use trusted networks. HTTP and WebSockets are unencrypted. A person intercepting LAN traffic could see tokens and private information. The host has the complete state.
 
@@ -48,6 +65,7 @@ See [the catalog](GAMES.md) for player counts, brief rules, GameNest equivalents
 ```sh
 npm test
 npm run test:e2e
+npm run test:online
 npm run test:library
 node tests/bot-ui.mjs
 node tests/harbor.mjs --match
@@ -58,6 +76,8 @@ cargo clippy --all-targets -- -D warnings
 ```
 
 Run in order after npm ci. The browser suite needs a private IPv4 interface and Chrome by default. Set BROWSER_CHANNEL to msedge for Edge. The WebKit test uses the preceding debug server build. Four independent profiles join, refresh during Secret Word, close and reopen a guest tab during Flipshift, verify both results, switch games and play a separate bot round. It rejects external page resources. The library suite opens the other 46 tables and checks selected interactions, including a Tic Tac Toe win and pool shots. See [verification details](VERIFICATION.md). Screenshots are in `test-results/`.
+
+The online suite runs two independent apps, then repeats with the portable guest page. It uses real WebRTC with simulated signalling and no external servers. To check live signalling after building, run `node tests/online.mjs --live` or `node tests/online.mjs --live --guest`. Testing from two physical networks is a separate check.
 
 ### Tauri 2 desktop
 
@@ -73,12 +93,14 @@ The last two commands build Windows installers under target/debug/bundle/nsis an
 
 ### Android packaging
 
-Install Android Studio with JDK 21, SDK platforms 35 and 36, platform tools, build tools, command-line tools, CMake and a side-by-side NDK. With standard Windows paths and a USB-authorized ARM64 phone, run in PowerShell from the repository root.
+Install Android Studio with JDK 21, SDK platforms 35 and 36, platform tools, build tools, command-line tools, CMake and a side-by-side NDK. Install LLVM with libclang for QuickJS binding generation. With standard Windows paths and a USB-authorized ARM64 phone, run in PowerShell from the repository root.
 
 ```powershell
 $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
 $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
 $env:NDK_HOME = (Get-ChildItem "$env:ANDROID_HOME\ndk" -Directory | Sort-Object Name -Descending | Select-Object -First 1).FullName
+$env:LIBCLANG_PATH = "C:\Program Files\LLVM\bin"
+$env:BINDGEN_EXTRA_CLANG_ARGS_aarch64_linux_android = "--sysroot=$env:NDK_HOME/toolchains/llvm/prebuilt/windows-x86_64/sysroot --target=aarch64-linux-android24"
 $env:Path = "$env:JAVA_HOME\bin;$env:ANDROID_HOME\platform-tools;$env:Path"
 rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
 npm.cmd ci
@@ -89,7 +111,21 @@ $apk = Get-ChildItem src-tauri/gen/android/app/build/outputs/apk -Recurse -Filte
 adb install -r $apk.FullName
 ```
 
-For debug development use `npm run tauri -- android dev`. For the offline check use the packaged APK. Production signing remains separate.
+For debug development use `npm run tauri -- android dev`. For the offline check use the packaged APK.
+
+### Android release
+
+Use the same setup through `npm.cmd run android:init` above. From the repository root, build a release APK and sign it with the original Android release key. Keep the keystore outside the repository. The signer prompts for its password unless `OPENGAME_STORE_PASSWORD` is set in the current process.
+
+```powershell
+npm.cmd run tauri -- android build --apk --target aarch64 --ci
+if ($LASTEXITCODE) { throw "Android build failed" }
+$apks = @(Get-ChildItem src-tauri/gen/android/app/build/outputs/apk -Recurse -Filter '*release-unsigned.apk')
+if ($apks.Count -ne 1) { throw "Expected one unsigned release APK" }
+.\scripts\sign-android.ps1 -Apk $apks[0].FullName -Keystore $env:OPENGAME_KEYSTORE -KeyAlias opengame
+```
+
+Set `OPENGAME_KEYSTORE` to the path of the PKCS12 file before signing. The script checks the app ID, version and ABI, rejects debuggable builds, aligns and signs the APK, verifies the result, and prints its SHA-256 digest. Publish the verified `build/OpenGame-<version>-arm64-v8a.apk` with the release. Preserve the same signing key and increase the Android version code for updates.
 
 Run `npm run android:init` after regenerating the project. The script initializes Tauri, enables loopback HTTP, sets network permissions and keeps the foreground activity awake. It requests local network access when both OS and target reach API 37. See [Android local network permissions](https://developer.android.com/privacy-and-security/local-network-permission). There is no background service. Backgrounding the host may interrupt the room.
 

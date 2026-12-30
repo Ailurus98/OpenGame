@@ -97,6 +97,14 @@ function advance(raw) {
     }
   }
   const done = s.winner != null || s.phase === "over";
+  // OpenGame reserves -1 for draws and -2 for a loss without a winning seat.
+  if (done && id === "blackjack") {
+    const high = Math.max(...s.chips);
+    if (high === 0) s.winner = -2;
+    else if (s.chips.indexOf(high) !== s.chips.lastIndexOf(high)) s.winner = -1;
+  }
+  if (n === 1 && s.winner === -1 && (id === "numberbomb" || id === "sudoku"))
+    s.winner = -2;
   const turn =
     multi.has(id) || s.phase === "passing"
       ? -1

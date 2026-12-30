@@ -1,18 +1,18 @@
 {
   "name": "opengame",
   "private": true,
-  "version": "0.10.0",
+  "version": "0.11.0",
   "type": "module",
   "scripts": {
     "build": "node scripts/rules.mjs && tsc --noEmit && vite build && node scripts/guest.mjs",
     "dev": "npm run build && cargo run -- --open",
     "test": "npm run build && node tests/catalog.cjs && node tests/matches.cjs && node tests/four.cjs && node tests/fleet.cjs && node tests/roomplay.cjs && node tests/city.cjs && node tests/bots.cjs && cargo test",
-    "test:e2e": "npm run build && cargo build && node tests/play.mjs",
+    "test:e2e": "npm run build && cargo build && node tests/play.mjs && node tests/rounds.mjs",
     "test:online": "npm run build && cargo build && node tests/online.mjs && node tests/online.mjs --guest",
     "tauri": "tauri",
     "android:init": "node scripts/android.mjs",
     "postinstall": "tauri icon web/logo.svg",
-    "test:webkit": "node tests/play.mjs --webkit",
+    "test:webkit": "node tests/play.mjs --webkit && node tests/rounds.mjs --webkit",
     "test:library": "npm run build && cargo build && node tests/library.mjs"
   },
   "dependencies": {

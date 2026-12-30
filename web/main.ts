@@ -464,7 +464,7 @@ function render(error = "") {
   if (filters) filters.scrollLeft = scroll;
   if (old && value != null && !modal.open) {
     const field = document.getElementById(old) as HTMLInputElement | null;
-    if (field) {
+    if (field && field.dataset.turn === focused?.dataset.turn) {
       field.value = value;
       field.focus({ preventScroll: true });
       if (pos != null) field.setSelectionRange(pos, pos);

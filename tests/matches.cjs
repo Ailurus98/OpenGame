@@ -11,6 +11,61 @@ global.rules = Object.fromEntries(
     .map((f) => [f.slice(0, -3), require(dir + f)]),
 );
 const advance = require("../rules/engine.cjs");
+function finalBets(chips, amount) {
+  const run = (op, data) =>
+    JSON.parse(
+      advance(
+        JSON.stringify({ id: "blackjack", n: chips.length, op, ...data }),
+      ),
+    );
+  let result = run("deal");
+  const { state } = result;
+  state.chips = chips;
+  state.round = state.totalRounds;
+  // Deal low cards to each seat and a natural blackjack to the dealer.
+  state.shoe.push(
+    { rank: "K", suit: "s" },
+    { rank: "A", suit: "s" },
+    ...chips.flatMap((_, i) => [
+      { rank: "5", suit: "sh"[i] },
+      { rank: "6", suit: "sh"[i] },
+    ]),
+  );
+  for (let player = 0; player < chips.length; player++) {
+    result = run("move", {
+      state: result.state,
+      player,
+      move: { type: "bet", amount },
+    });
+  }
+  assert(result.done);
+  assert(result.views.every((v) => v.winner === result.state.winner));
+  return result.state.winner;
+}
+assert.equal(finalBets([100, 200], 10), 1);
+assert.equal(finalBets([100, 100], 10), -1, "tied chip totals");
+assert.equal(finalBets([100, 100], "all"), -2, "house took every chip");
+assert.equal(finalBets([100], "all"), -2, "solo all-in loss");
+
+for (const id of ["numberbomb", "sudoku"]) {
+  const run = (op, data) =>
+    JSON.parse(advance(JSON.stringify({ id, n: 1, player: 0, op, ...data })));
+  let result = run("deal");
+  for (let i = 0; i < 3; i++) {
+    const { state } = result;
+    let move = { guess: state.bomb };
+    if (id === "sudoku") {
+      const blank = state.puzzle.flat().indexOf(0);
+      const row = Math.floor(blank / 9),
+        col = blank % 9;
+      move = { row, col, val: (state.solution[row][col] % 9) + 1 };
+    }
+    result = run("move", { state, move });
+  }
+  assert(result.done);
+  assert.equal(result.views[0].winner, -2, id + " solo loss");
+}
+
 const cases = [
   "doudizhu",
   "paodekuai",

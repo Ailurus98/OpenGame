@@ -186,6 +186,14 @@ async fn send(ws: &mut WebSocket, v: Value) -> bool {
     )
 }
 
+fn connected_seat(room: &Snapshot, token: &str, id: u64) -> std::result::Result<usize, Value> {
+    match room.seat(token) {
+        Some(i) if room.seats[i].connection == Some(id) => Ok(i),
+        Some(_) => Err(json!({"replaced":true})),
+        None => Err(json!({"denied":"The host removed you from the room."})),
+    }
+}
+
 async fn session(mut ws: WebSocket, state: Arc<Server>) {
     let Ok(Some(Ok(Message::Text(raw)))) =
         tokio::time::timeout(Duration::from_secs(10), ws.recv()).await
@@ -234,19 +242,20 @@ async fn session(mut ws: WebSocket, state: Arc<Server>) {
         tokio::select! {
             _=updates.changed()=>{
                 let room=state.room.lock().await;
-                let seat=room.seat(&token).filter(|&i|room.seats[i].connection==Some(id));
-                let msg=match seat{
-                    Some(i)=>{
-                        let mut msg = json!({"state":room.view(i),"token":token,"invites":invites});
-                        if let Some(config) = relay.take() {
-                            msg["relay"] = config.clone();
-                        }
-                        msg
-                    },
-                    None=>json!({"replaced":true})
+                let i = match connected_seat(&room, &token, id) {
+                    Ok(i) => i,
+                    Err(message) => {
+                        drop(room);
+                        send(&mut ws, message).await;
+                        break;
+                    }
                 };
+                let mut msg = json!({"state":room.view(i),"token":token,"invites":invites});
+                if let Some(config) = relay.take() {
+                    msg["relay"] = config.clone();
+                }
                 drop(room);
-                if !send(&mut ws,msg).await || seat.is_none(){break}
+                if !send(&mut ws,msg).await {break}
             }
             data=ws.recv()=>{
                 let raw=match data{
@@ -256,7 +265,14 @@ async fn session(mut ws: WebSocket, state: Arc<Server>) {
                     _=>break
                 };
                 let mut room=state.room.lock().await;
-                let Some(i)=room.seat(&token).filter(|&i|room.seats[i].connection==Some(id)) else{break};
+                let i = match connected_seat(&room, &token, id) {
+                    Ok(i) => i,
+                    Err(message) => {
+                        drop(room);
+                        send(&mut ws, message).await;
+                        break;
+                    }
+                };
                 let result=serde_json::from_str::<Action>(&raw).map_err(|_|"Unknown action.").and_then(|a|room.act(i,a));
                 let seq=room.seq;
                 drop(room);

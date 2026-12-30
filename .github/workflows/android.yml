@@ -1,7 +1,7 @@
 name: Build OpenGame Android
 on:
   push:
-    branches: [codex/android-v01-build]
+    branches: [codex/android-v03-build]
 permissions:
   contents: read
 jobs:

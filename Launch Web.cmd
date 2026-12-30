@@ -2,8 +2,8 @@
 setlocal
 cd /d "%~dp0"
 set "PORT=0"
-set "host=build\OpenGame-Web-0.10.exe"
-if not exist "%host%" set "host=%USERPROFILE%\GitHub\openGame\build\OpenGame-Web-0.10.exe"
+set "host=build\OpenGame-Online.exe"
+if not exist "%host%" set "host=target\release\opengame.exe"
 if not exist "%host%" set "host=target\debug\opengame.exe"
 echo Keep this window open during play. Press Ctrl+C to stop the room.
 echo If your browser does not open, copy the private host URL below.
