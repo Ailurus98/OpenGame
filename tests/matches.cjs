@@ -85,8 +85,6 @@ const cases = [
   "werewolf",
   "merge",
   "teamchess",
-  "pool",
-  "snooker",
 ];
 for (const id of cases) {
   let seed = 73;

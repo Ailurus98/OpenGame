@@ -31,10 +31,6 @@ try {
     await p.goto(link);
     if (await p.locator(".stayWindow").isVisible())
       await p.locator(".stayWindow").click();
-    if (seats.length) {
-      await p.locator("input[name=player]").fill("Guest " + seats.length);
-      await p.locator("#join button").click();
-    }
     await p.locator(".seatName").first().waitFor();
     seats.push(p);
     return p;
@@ -65,12 +61,16 @@ try {
   for (const { id, title, min } of catalog
     .slice(2)
     .sort((a, b) => a.min - b.min)) {
-    while (seats.length < min) await join(invite);
     await host.locator("#search").fill(title);
     await click("game-" + id);
     await host
       .locator('[data-do="game-' + id + '"][aria-pressed=true]')
       .waitFor();
+    const link = new URL(
+      "/play/" + id + ".html" + new URL(invite).search,
+      invite,
+    );
+    while (seats.length < min) await join(link.href);
     await click("start");
     await host.locator(".table").waitFor();
     for (const p of [host, seats.at(-1)]) {
@@ -87,7 +87,6 @@ try {
     if (
       [
         "chess",
-        "pool",
         "mahjong-sichuan",
         "snakebattle",
         "werewolf",
@@ -96,13 +95,6 @@ try {
       ].includes(id)
     )
       await shot(id);
-    if (["pool", "snooker"].includes(id)) {
-      await host.getByRole("button", { name: "Place", exact: true }).click();
-      await host.getByRole("button", { name: "Shoot", exact: true }).click();
-      await host.locator(".replaying").waitFor({ timeout: 20000 });
-      await host.locator(".replaying").waitFor({ state: "detached" });
-      await shot(id + "-shot");
-    }
     if (id === "chess") {
       await host.locator(".square").nth(52).click();
       await host.locator(".square").nth(36).click();

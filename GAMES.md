@@ -1,8 +1,8 @@
 # OpenGame library · 0.10.0
 
-The lobby offers **48 choices**. [GameNest](https://github.com/absswds/GameNest/tree/2b3502e30592a348dcc3735764a4bab578137bba) counts 41 games. Here each Mahjong and pool variant has its own card. Secret Word and Flipshift are the original OpenGame pair.
+The lobby offers **46 choices**. [GameNest](https://github.com/absswds/GameNest/tree/2b3502e30592a348dcc3735764a4bab578137bba) counts 41 games. Here each Mahjong variant has its own card. Secret Word and Flipshift are the original OpenGame pair.
 
-Of the 46 additions, 25 use GameNest rule modules under Apache 2.0. The other 21 are independent OpenGame rules, including original alternatives for commercial games. The reference column maps the catalog. It does not indicate compatibility, affiliation or identical rules. All screens and illustrations use OpenGame's own design. Every game except in-person Mafia supports local bots up to its player limit. Bot difficulty varies. Party bots use scripted prompts, clues, guesses and votes and cannot listen to conversation or perform physical dares. Drawing bots use a small set of vector sketches.
+Of the 44 additions, 23 use GameNest rule modules under Apache 2.0. The other 21 are independent OpenGame rules, including original alternatives for commercial games. The reference column maps the catalog. It does not indicate compatibility, affiliation or identical rules. All screens and illustrations use OpenGame's own design. Every game except in-person Mafia supports local bots up to its player limit. Bot difficulty varies. Party bots use scripted prompts, clues, guesses and votes and cannot listen to conversation or perform physical dares. Drawing bots use a small set of vector sketches.
 
 | OpenGame | Reference | Players | Rules | Furthest automated check |
 | --- | --- | --- | --- | --- |
@@ -52,10 +52,8 @@ Of the 46 additions, 25 use GameNest rule modules under Apache 2.0. The other 21
 | Minesweeper | Minesweeper Race | 1–6 | GameNest | Rules result |
 | Suika-style | Suika Battle | 1–6 | OpenGame | Rules result |
 | Snake Battle | Snake Battle | 2–6 | GameNest | Rules result |
-| 8 Ball Pool | Pool • Eight Ball | 2 | GameNest | Rules result and browser shot replay |
-| Snooker | Pool • Snooker | 2 | GameNest | Rules result and browser shot replay |
 
-“Rules result” means a scripted sequence reached a terminal state. This includes loss, draw, timeout, fold and skip paths. Both pool tests reach the turn limit. The Mahjong scripts pass on claims. Sudoku and Mine Race use the private solution or board in the test process. All entries also had a browser startup check. Full rules parity, all options and every game ending have not been verified.
+“Rules result” means a scripted sequence reached a terminal state. This includes loss, draw, timeout, fold and skip paths. The Mahjong scripts pass on claims. Sudoku and Mine Race use the private solution or board in the test process. All entries also had a browser startup check. Full rules parity, all options and every game ending have not been verified.
 
 ## Quick rules
 
@@ -164,14 +162,10 @@ Sell floors for half cost. Mortgage for half the price and repay with a 15 fee. 
 
 **Snake Battle** — Steer with arrows or the direction buttons. Collect food and avoid walls, tails and other snakes. Stay alive longest.
 
-**8 Ball Pool** — Tap the felt to place the cue ball when asked. Tap to aim, adjust power and shoot. Pot your group before the eight.
-
-**Snooker** — Place the cue in the D. Alternate reds and colors, then clear colors in value order. Tap the cloth to aim and set power before shooting.
-
 ## Table conventions
 
 - **Fits room** shows games the entire human group can play. If a smaller game is selected, the first seats play, and other people stay connected with a waiting screen. The waiting seats receive no hidden board, hand or role and cannot submit moves. Return to the lobby to include them in a larger game.
 - In card games select one or more cards, then confirm the play. The landlord game uses score bidding. Run Fast and Dou Dizhu use one deal, Guandan uses four deals and Blackjack uses five hands. Poker uses play chips for one deal.
 - Discussions take place aloud. Werewolf advances on player actions and deadlines. In Sketch Relay the artist draws with a finger or mouse. The rest of the table types guesses. This mode needs a pointer to draw.
-- Use arrows or the onscreen buttons for the arcade games. In pool, place the cue, tap the table to aim, adjust power and shoot. The host calculates ball movement. Replays respect reduced motion.
+- Use arrows or the onscreen buttons for the arcade games.
 

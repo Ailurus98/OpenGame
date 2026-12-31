@@ -42,14 +42,7 @@ impl Worker {
         Self { context, deadline }
     }
     fn invoke(&self, input: &Value) -> Result<Value> {
-        *self.deadline.lock().unwrap() = Instant::now()
-            + std::time::Duration::from_secs(
-                if matches!(input["id"].as_str(), Some("pool" | "snooker")) {
-                    15
-                } else {
-                    2
-                },
-            );
+        *self.deadline.lock().unwrap() = Instant::now() + std::time::Duration::from_secs(2);
         self.context.with(|ctx| {
             let f: Function = ctx
                 .globals()
@@ -269,21 +262,8 @@ mod rounds {
         assert!(t.done);
     }
     #[test]
-    fn timed_and_physics_moves() {
-        for id in ["pool", "snooker"] {
-            let mut t = Table::deal(id.into(), 2).unwrap();
-            act(
-                &mut t,
-                0,
-                if id == "pool" {
-                    json!({"type":"place","x":150,"y":250})
-                } else {
-                    json!({"type":"place","x":200,"y":300})
-                },
-            );
-            act(&mut t, 0, json!({"type":"shot","angle":0,"power":0.95}));
-            assert_eq!(t.views[0]["shotSeq"], 1)
-        }
+    fn timed_moves() {
+        assert!(!valid("pool") && !valid("snooker"));
         for id in ["snakebattle", "orbit"] {
             let mut t = Table::deal(id.into(), 2).unwrap();
             for _ in 0..200 {

@@ -4,7 +4,7 @@ import { build } from "esbuild";
 import { readFileSync, writeFileSync, readdirSync } from "node:fs";
 const keys = readdirSync("rules/gamenest/games").filter(
   (x) =>
-    x.endsWith(".js") && !["flightchess.js", "chinesechess.js"].includes(x),
+    x.endsWith(".js") && !["pool.js", "flightchess.js", "chinesechess.js"].includes(x),
 );
 await build({
   stdin: {

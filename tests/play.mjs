@@ -70,8 +70,10 @@ try {
   await click(host, "close");
   for (const n of ["Bo", "Chen", "Drew"]) {
     const guest = await session(invite, 390, 844);
-    await guest.locator("input[name=player]").fill(n);
-    await guest.locator("#join button").click();
+    assert.equal(await guest.locator("#join, #search, .pick").count(), 0);
+    await click(guest, "edit");
+    await guest.locator("#rename input").fill(n);
+    await guest.locator("#rename button").click();
     await guest.locator(".seatName").first().waitFor();
   }
   assert.equal(await host.locator(".seatName").count(), 4);
@@ -108,7 +110,7 @@ try {
   await pages[2].close();
   pages[2] = reopened;
   reopened.setDefaultTimeout(6000);
-  await reopened.goto(invite);
+  await reopened.goto(new URL("/play/flip.html?room=" + room, invite).href);
   if (await reopened.locator(".stayWindow").isVisible())
     await reopened.locator(".stayWindow").click();
   assert.equal(await pages[2].locator(".hand").textContent(), hand);
@@ -146,7 +148,14 @@ try {
   await click(host, "lobby");
   await click(host, "word");
   for (const p of pages) {
-    await p.locator(".peach[aria-pressed=true]").waitFor();
+    await p
+      .locator(
+        p === host
+          ? ".peach[aria-pressed=true]"
+          : 'html[data-game="word"] .seatName',
+      )
+      .first()
+      .waitFor();
     assert.deepEqual(
       (await p.locator(".seatName").allTextContents()).map((s) =>
         s.replace("(you)", "").trim(),
@@ -174,4 +183,3 @@ try {
   await browser?.close();
   server.kill();
 }
-

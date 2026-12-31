@@ -14,7 +14,10 @@ const label = () => (active() ? "Exit fullscreen" : "Enter fullscreen");
 export function screenButton() {
   return `<button type="button" class="circle displayMode" title="${label()}" aria-label="${label()}">${icon("expand")}</button>`;
 }
-export function askFullscreen(notify: (message: string) => void) {
+export function askFullscreen(
+  notify: (message: string) => void,
+  promptOnLoad = true,
+) {
   const prompt = document.createElement("dialog");
   prompt.id = "screenPrompt";
   prompt.setAttribute("aria-labelledby", "screenTitle");
@@ -60,7 +63,8 @@ export function askFullscreen(notify: (message: string) => void) {
       void toggle();
     }
   });
-  const mobile = matchMedia("(max-width: 660px), (pointer: coarse)").matches ||
+  const mobile =
+    matchMedia("(max-width: 660px), (pointer: coarse)").matches ||
     /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-  if (!mobile && !active()) prompt.showModal();
+  if (promptOnLoad && !mobile && !active()) prompt.showModal();
 }

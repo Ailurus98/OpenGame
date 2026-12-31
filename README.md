@@ -1,6 +1,6 @@
 # OpenGame
 
-A game room for up to 12 people. Browse [48 games and variants](GAMES.md), including solo puzzles, card tables, party games and board games. One person hosts and plays. Friends can join by online code or use a QR invite on the same Wi-Fi. Local play works offline.
+A game room for up to 12 people. Browse [46 games and variants](GAMES.md), including solo puzzles, card tables, party games and board games. One person hosts and plays. Friends can join by online code or use a QR invite on the same Wi-Fi. Local play works offline.
 
 ## Join by code
 
@@ -40,9 +40,9 @@ Use `npm.cmd` in PowerShell if scripts are restricted. The command builds the in
 
 1. Connect to Wi-Fi or enable a reachable hotspot before launch. Keep the host awake and in front.
 2. Use the pencil to set your name. Search by title or select a category. **Fits room** shows games that accommodate everyone. Choose a game. **Invite** enlarges the QR and offers a copyable LAN link. Choose the host's Wi-Fi or hotspot address if several adapters appear. Keep the private terminal URL and host browser address to yourself.
-3. Guests open the invite and choose a name. If they open the numeric LAN address and port directly, they can enter the five-character code. Use separate devices or browser profiles. Two tabs in a profile share one seat.
+3. Scan the QR or open the link to take a guest seat automatically. Use the pencil to rename yourself. **Save QR image** downloads a PNG. The invite only works while that game is selected and seats are open in the lobby. Already connected guests follow game changes. If they open the numeric LAN address and port directly, they can enter the five-character code. Use separate devices or browser profiles. Two tabs in a profile share one seat.
 4. Select **Start game**. Choose **Add bot** in any game except in-person Mafia to fill a free seat. Repeat up to the table limit. Search for World Tour, Mumbai, Harbor City or Monopoly and select Monopoly-style. Add up to five bots. Choose a match length in the center of the board before rolling. Inspect any space to see its price, ownership and actions. The Activity tab shows net worth and recent transactions. Bots use local strategies and scripted party actions. Return to **Lobby** to change games or remove missing players. Humans keep their seats and names. Switching games removes bots. If the table is smaller than the group, the first seats play while the others wait privately in the same room. **Play again** deals a fresh round.
-5. Use Tab and Enter or Space to select controls. Some actions, including drawing and aiming pool shots, need touch or a mouse. System reduced motion is respected. Sound and theme are local preferences.
+5. Use Tab and Enter or Space to select controls. Some actions, including drawing, need touch or a mouse. System reduced motion is respected. Sound and theme are local preferences.
 
 ### Local connection help
 
@@ -75,7 +75,7 @@ node tests/library.mjs --webkit
 cargo clippy --all-targets -- -D warnings
 ```
 
-Run in order after npm ci. The browser suite needs a private IPv4 interface and Chrome by default. Set BROWSER_CHANNEL to msedge for Edge. The WebKit test uses the preceding debug server build. Four independent profiles join, refresh during Secret Word, close and reopen a guest tab during Flipshift, verify both results, switch games and play a separate bot round. It rejects external page resources. The library suite opens the other 46 tables and checks selected interactions, including a Tic Tac Toe win and pool shots. See [verification details](VERIFICATION.md). Screenshots are in `test-results/`.
+Run in order after npm ci. The browser suite needs a private IPv4 interface and Chrome by default. Set BROWSER_CHANNEL to msedge for Edge. The WebKit test uses the preceding debug server build. Four independent profiles join, refresh during Secret Word, close and reopen a guest tab during Flipshift, verify both results, switch games and play a separate bot round. It rejects external page resources. The library suite opens the other 44 tables and checks selected interactions, including a Tic Tac Toe win. See [verification details](VERIFICATION.md). Screenshots are in `test-results/`.
 
 The online suite runs two independent apps, then repeats with the portable guest page. It uses real WebRTC with simulated signalling and no external servers. To check live signalling after building, run `node tests/online.mjs --live` or `node tests/online.mjs --live --guest`. Testing from two physical networks is a separate check.
 
@@ -134,7 +134,7 @@ Run `npm run android:init` after regenerating the project. The script initialize
 ## Protocol and recovery
 
 - `src/lib.rs` owns one room. Secret Word and Flipshift use native Rust rules. For the other games, `src/table.rs` checks seats, manages timers and calls host-only rule modules in embedded QuickJS. The build bundles these into `target/rules.js`. Players receive their own views over the same protocol. Node is only needed for development and builds. `src/server.rs` serves bundled files and distributes views using a Tokio watch channel.
-- Open `/ws` from the numeric HTTP origin. Send `{room,name}` or `{room,token}` for a reconnect. The response contains only the caller's token, invite options and a versioned view with increasing seq, public seats, caller index and filtered round. Commands use a type tag. Invalid moves leave game state unchanged. A wrong Sudoku guess costs a life. Clients replace the view on each update and may skip intermediate sequence numbers.
+- Open `/ws` from the numeric HTTP origin. Send `{room,game}` for automatic seating, `{room,name}` or `{room,token}` for a reconnect. The response contains only the caller's token, invite options and a versioned view with increasing seq, public seats, caller index and filtered round. Commands use a type tag. Invalid moves leave game state unchanged. A wrong Sudoku guess costs a life. Clients replace the view on each update and may skip intermediate sequence numbers.
 - The full serializable v2 Snapshot includes tokens, hands, deck, roles and votes. Live connection IDs are skipped. The host holds it in memory. There is no public snapshot endpoint or automatic failover.
 - A future paired native standby would accept encrypted authenticated snapshots privately and acknowledge durable writes by version and sequence. After stopping the previous host, resume the latest confirmed compatible snapshot, mark seats offline and increment the sequence. If the failed device was the hotspot, join another network first. Display a replacement QR. Browser storage is origin-bound, so provide secure transfer or host-approved seat reclaim and rotate tokens. The public code cannot prove seat ownership. Unconfirmed actions may be lost.
 

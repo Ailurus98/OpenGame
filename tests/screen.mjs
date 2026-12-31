@@ -24,7 +24,7 @@ try {
       assert.equal(await p.locator("#screenPrompt[open]").count(), 0);
       const covers = await p.locator(".pick .poster").evaluateAll(nodes =>
         nodes.map(node => node.innerHTML));
-      assert.equal(covers.length, 48);
+      assert.equal(covers.length, 46);
       assert.equal(new Set(covers).size, covers.length);
       await p.setViewportSize({ width: 1200, height: 820 });
       await p.reload();

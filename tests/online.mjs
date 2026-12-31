@@ -69,7 +69,8 @@ async function app(file = false) {
     });
   }
   await page.goto(url);
-  await page.locator(".stayWindow").click();
+  if (await page.locator(".stayWindow").isVisible())
+    await page.locator(".stayWindow").click();
   await page.locator(file ? "#onlineJoin" : ".seatName").waitFor();
   return page;
 }
@@ -151,7 +152,8 @@ try {
     assert.equal(await guest.locator(".hand").textContent(), hand);
   }
   await guest.reload();
-  await guest.locator(".stayWindow").click();
+  if (await guest.locator(".stayWindow").isVisible())
+    await guest.locator(".stayWindow").click();
   assert.equal(await guest.locator(".hand").textContent(), hand);
   assert.equal(await host.locator(".seatName").count(), 2);
   await click(host, "exit");

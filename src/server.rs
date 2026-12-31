@@ -172,6 +172,7 @@ struct Hello {
     online: bool,
     token: Option<String>,
     room: String,
+    game: Option<Game>,
     name: Option<String>,
 }
 
@@ -205,21 +206,27 @@ async fn session(mut ws: WebSocket, state: Arc<Server>) {
     };
     let mut updates = state.changed.subscribe();
     let mut room = state.room.lock().await;
-    let result = match hello.token {
-        Some(t)
-            if hello.room == room.code
-                && room.seat(&t).is_some_and(|i| !hello.online || i != 0) =>
-        {
-            Ok(t)
+    let stale = hello.game.as_ref().is_some_and(|g| g != &room.game);
+    let result = if stale {
+        Err("The host changed games. Scan the new QR code.")
+    } else {
+        match hello.token {
+            Some(t)
+                if hello.room == room.code
+                    && room.seat(&t).is_some_and(|i| !hello.online || i != 0) =>
+            {
+                Ok(t)
+            }
+            Some(_) => Err("Seat expired. Join again."),
+            None if hello.game.is_some() => room.join_game(&hello.room),
+            None => room.join(&hello.room, hello.name.unwrap_or_default()),
         }
-        Some(_) => Err("Seat expired. Join again."),
-        None => room.join(&hello.room, hello.name.unwrap_or_default()),
     };
     let token = match result {
         Ok(t) => t,
         Err(e) => {
             drop(room);
-            send(&mut ws, json!({"denied":e})).await;
+            send(&mut ws, json!({"denied":e,"stale":stale})).await;
             return;
         }
     };

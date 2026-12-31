@@ -30,6 +30,7 @@ const hints: Record<string, string> = {
   reversi:
     "Corners stay yours. Avoid giving away the squares immediately beside them.",
   go9: "Surround territory and keep your groups connected. Two passes open scoring.",
+  city: "Keep enough cash for rent when buying a new property.",
   fleet:
     "Sonar counts every ship section in the highlighted area, including hits. Follow a line of hits to sink the ship.",
   texas:

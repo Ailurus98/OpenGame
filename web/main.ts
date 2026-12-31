@@ -74,11 +74,14 @@ const app = document.querySelector<HTMLElement>("#app")!;
 const modal = document.querySelector("dialog")!;
 const toast = document.querySelector<HTMLElement>("#toast")!;
 const param = new URLSearchParams(location.search);
+const direct = document.documentElement.dataset.game;
 const guestOnly = document.documentElement.hasAttribute("data-guest");
 let localCode = guestOnly ? "" : param.get("room")?.toUpperCase() || "";
-const initialOnline = guestOnly
-  ? location.hash.slice(1)
-  : param.get("online") || "";
+const initialOnline = direct
+  ? ""
+  : guestOnly
+    ? location.hash.slice(1)
+    : param.get("online") || "";
 let remote = guestOnly || validCode(initialOnline);
 let code = validCode(initialOnline) ? initialOnline : localCode;
 let relay: RTCIceServer | undefined;
@@ -100,7 +103,7 @@ function set(k: string, v: string) {
     localStorage.setItem(k, v);
   } catch {}
 }
-let token = (!remote && location.hash.slice(1)) || get(key()) || "";
+let token = (!direct && !remote && location.hash.slice(1)) || get(key()) || "";
 if (location.hash && !guestOnly) {
   set(key(), token);
   history.replaceState(null, "", location.pathname + location.search);
@@ -167,16 +170,19 @@ function tick(freq = 480) {
     o.stop(audio.currentTime + 0.12);
   } catch {}
 }
+function gameLink() {
+  return url ? url.replace("/?", "/play/" + state!.game + ".html?") : "";
+}
 function updateQR() {
   qr = "";
   if (!url) return;
-  const from = url;
-  QRCode.toString(url, {
+  const from = gameLink();
+  QRCode.toString(from, {
     type: "svg",
     margin: 4,
     errorCorrectionLevel: "M",
   }).then((svg) => {
-    if (from !== url) return;
+    if (from !== gameLink()) return;
     qr = svg;
     document.querySelectorAll(".qr").forEach((n) => (n.innerHTML = svg));
   });
@@ -185,6 +191,7 @@ function connect(who?: string) {
   clearTimeout(retry);
   const hello = JSON.stringify({
     room: code,
+    game: direct,
     token: token || undefined,
     name: who,
   });
@@ -207,8 +214,10 @@ function connect(who?: string) {
       busy = false;
       modal.close();
       if (msg.denied) {
-        set(key(), "");
-        token = "";
+        if (!msg.stale) {
+          set(key(), "");
+          token = "";
+        }
         render(msg.denied);
       } else
         app.innerHTML =
@@ -244,19 +253,30 @@ function connect(who?: string) {
       tick(700);
       setTimeout(() => tick(960), 190);
     }
+    if (direct && next.game !== direct) {
+      // Already seated guests follow the host without loading the library.
+      location.replace(
+        "/play/" +
+          encodeURIComponent(next.game) +
+          ".html?room=" +
+          encodeURIComponent(code),
+      );
+      return;
+    }
+    const changedGame = state?.game !== next.game;
     state = next;
     failures = 0;
     if (changeTable) window.scrollTo(0, 0);
     busy = false;
     token = msg.token;
     set(key(), token);
-    invites = remote ? [] : msg.invites;
+    invites = remote || direct ? [] : msg.invites;
     if (host() && !status) {
       if (msg.relay) relay = msg.relay;
       const prior = get("hosting-" + localCode);
       if (prior && validCode(prior)) enableOnline(prior);
     }
-    if (!invites.includes(url)) {
+    if (!direct && (changedGame || !invites.includes(url))) {
       url =
         invites.find((u) => u.startsWith(location.origin + "/")) ||
         invites.find((u) => new URL(u).origin === get("invite")) ||
@@ -314,6 +334,8 @@ function onlineForm(error = "") {
     </form>`;
 }
 function join(error: string) {
+  if (direct)
+    return `<section class="glass join"><h1>${entry(direct).title}</h1>${error ? `<p role="alert">${escape(error)}</p>${btn("reload", "Try again", "primary")}` : "<p>Connecting…</p>"}</section>`;
   if (remote)
     return `<section class="glass join"><h1>Join by code</h1>${onlineForm(error)}</section>`;
   return `<section class="glass join"><div class="miniArt">${poster(true)}</div><h1>Join the game</h1>
@@ -347,7 +369,7 @@ function players(s: State, lobby: boolean) {
   return `<aside class="glass"><div class="playerHead"><h2>Players</h2><span class="count">${Math.min(s.seats.length, entry(s.game).max)} <span>/ ${entry(s.game).max}</span></span></div>
  <div class="list">${rows}${Array.from({ length: empty }, () => `<div class="seat waiting"><span>${icon("person", 19)}</span>Open seat</div>`).join("")}</div>
  ${s.game !== "mafia" && lobby && host() && s.seats.length < entry(s.game).max ? btn("bot", icon("plus") + "Add bot", "addBot") : ""}
- ${lobby && !remote ? btn("invite", `${url ? `<span class="qr">${qr}</span>` : icon("wifi")}<span>${url ? "Scan to join" : "Network help"}<small>${url ? "Same Wi-Fi or hotspot" : "No LAN address found"}</small></span>${icon("expand", 17)}`, "scan") : ""}</aside>`;
+ ${lobby && !remote && !direct ? btn("invite", `${url ? `<span class="qr">${qr}</span>` : icon("wifi")}<span>${url ? "Scan to join" : "Network help"}<small>${url ? "Same Wi-Fi or hotspot" : "No LAN address found"}</small></span>${icon("expand", 17)}`, "scan") : ""}</aside>`;
 }
 const help = () => btn("help", icon("book") + "How to play", "soft");
 function roomControls() {
@@ -386,6 +408,8 @@ function lobby(s: State) {
         : host()
           ? "Ready to play"
           : "Waiting for host";
+  if (direct)
+    return `<div class="heading"><h1>${g.title}</h1>${help()}</div><p class="progress">${message}</p>${players(s, true)}`;
   return `<div class="heading"><h1>Game lobby</h1><div class="sharing roomControls">${roomControls()}</div></div>
  <div class="layout catalog"><div class="shelf">${library(s.game, host(), s.seats.length)}</div>${players(s, true)}</div>
  <div class="bar glass dock">${s.game === "flip" ? settings(s) : ""}<div class="activeGame"><i style="background:${accent(s.game)}"></i>${g.title}</div>${help()}<span class="progress">${message}</span>
@@ -524,13 +548,13 @@ function enableOnline(value: string) {
 }
 function invite() {
   dialog(
-    "Invite players",
+    "Invite to " + entry(state!.game).title,
     `${host() ? btn("online", icon("users") + (status === "ready" ? "Online code · " + onlineCode : "Host online"), "primary wide inviteOnline") : ""}
     ${
       url
-        ? `<div class="qr">${qr}</div><div class="bigcode">${btn("code", matrix(code) + icon("copy", 16), "code", 'aria-label="Copy Wi-Fi code ' + code + '"')}</div><p>Scan or use this code on the same Wi-Fi or hotspot.</p>
+        ? `<div class="qr">${qr}</div><div class="bigcode">${btn("code", matrix(code) + icon("copy", 16), "code", 'aria-label="Copy Wi-Fi code ' + code + '"')}</div><p>Scan to join instantly on the same Wi-Fi or hotspot.</p>
  ${invites.length > 1 ? `<label>Host address<select id="address">${invites.map((u) => `<option ${u === url ? "selected" : ""} value="${u}">${new URL(u).host}</option>`).join("")}</select></label>` : ""}
- <input aria-label="Invite link" readonly value="${url}">${btn("copy", icon("link") + "Copy link", "primary wide")}`
+ <input aria-label="Invite link" readonly value="${gameLink()}">${btn("copy", icon("link") + "Copy link", "primary wide")}${btn("saveQR", "Save QR image", "soft wide")}`
         : "<p>Connect to Wi-Fi or enable a hotspot, then restart the host.</p>"
     }
  <details><summary>Can’t connect?</summary><p>Check that both devices use the same network and that the address matches the host’s Wi-Fi or hotspot. Allow the host through the private network firewall. If guest Wi-Fi blocks devices from talking, switch to a personal hotspot and restart the host.</p></details>`,
@@ -634,8 +658,21 @@ document.addEventListener("click", (e) => {
     case "code":
       copy(code);
       break;
+    case "saveQR": {
+      const link = gameLink();
+      const filename = "OpenGame-" + state!.game + ".png";
+      QRCode.toDataURL(link, { width: 768, margin: 4 })
+        .then((src) => {
+          const a = document.createElement("a");
+          a.href = src;
+          a.download = filename;
+          a.click();
+        })
+        .catch(() => notify("Couldn’t save the QR image."));
+      break;
+    }
     case "copy":
-      copy(url);
+      copy(gameLink());
       break;
     case "edit":
       dialog(
@@ -791,7 +828,7 @@ document.addEventListener("visibilitychange", () => {
 bindLibrary(() => {
   if (state?.round.phase === "lobby") render();
 });
-askFullscreen(notify);
-busy = !!token;
+askFullscreen(notify, !direct);
+busy = !!token || !!direct;
 render();
-if (token) connect();
+if (busy) connect();

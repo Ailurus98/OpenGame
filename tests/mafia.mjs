@@ -30,10 +30,6 @@ try {
     await p.goto(link);
     if (await p.locator(".stayWindow").isVisible())
       await p.locator(".stayWindow").click();
-    if (seats.length) {
-      await p.locator("input[name=player]").fill("Guest " + seats.length);
-      await p.locator("#join button").click();
-    }
     await p.locator(".seatName").first().waitFor();
     seats.push(p);
     return p;

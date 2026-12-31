@@ -504,27 +504,5 @@
     "art": "snake",
     "help": "Steer with arrows or the direction buttons. Collect food and avoid walls, tails and other snakes. Stay alive longest.",
     "aliases": "Snake Arena"
-  },
-  {
-    "id": "pool",
-    "title": "8 Ball Pool",
-    "category": "Sports",
-    "min": 2,
-    "max": 2,
-    "time": "10–25",
-    "art": "eight",
-    "help": "Tap the felt to place the cue ball when asked. Tap to aim, adjust power and shoot. Pot your group before the eight.",
-    "aliases": "Eight Ball eight ball billiards"
-  },
-  {
-    "id": "snooker",
-    "title": "Snooker",
-    "category": "Sports",
-    "min": 2,
-    "max": 2,
-    "time": "15–35",
-    "art": "cue",
-    "help": "Place the cue in the D. Alternate reds and colors, then clear colors in value order. Tap the cloth to aim and set power before shooting.",
-    "aliases": "Snooker"
   }
 ]

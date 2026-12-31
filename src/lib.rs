@@ -151,6 +151,20 @@ impl Snapshot {
     fn seat(&self, token: &str) -> Option<usize> {
         self.seats.iter().position(|s| s.token == token && !s.bot)
     }
+    fn join_game(&mut self, code: &str) -> Result<String> {
+        let max = match &self.game {
+            Game::Extra(id) => table::capacity(id),
+            _ => LIMIT,
+        };
+        if self.seats.len() >= max {
+            return Err("This game is full.");
+        }
+        let name = (1..=LIMIT)
+            .map(|i| format!("Guest {i}"))
+            .find(|name| self.check_name(name, None).is_ok())
+            .ok_or("This game is full.")?;
+        self.join(code, name)
+    }
     fn join(&mut self, code: &str, name: String) -> Result<String> {
         if code != self.code {
             return Err("Check your room code.");
