@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "OpenGame",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "identifier": "app.opengame.table",
   "build": {
     "beforeDevCommand": "npm run build",
@@ -11,7 +11,7 @@
   "app": { "windows": [] },
   "bundle": {
     "active": true,
-    "android": { "versionCode": 10003 },
+    "android": { "versionCode": 10004 },
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
