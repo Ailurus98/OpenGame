@@ -81,9 +81,21 @@ try {
       await shot("city-desktop");
       await page.getByText("Roll dice", { exact: true }).click();
       await page.waitForTimeout(250);
-      if (await page.getByText("Auction", { exact: true }).count())
+      if (
+        await page
+          .getByRole("button", {
+            name: "Auction",
+            exact: true,
+            disabled: false,
+          })
+          .count()
+      )
         await page.getByText("Auction", { exact: true }).click();
-      if (await page.getByText("Fold", { exact: true }).count())
+      if (
+        await page
+          .getByRole("button", { name: "Fold", exact: true, disabled: false })
+          .count()
+      )
         await page.getByText("Fold", { exact: true }).click();
       await page.waitForTimeout(1600);
       await shot("city-turn");

@@ -27,7 +27,7 @@ If a room cannot be found, check that **Host online** shows an eight-character c
 
 Mobile devices open directly into the game or join screen. Desktop browsers ask whether to enter fullscreen. Use the expand icon in the header to switch during play.
 
-Run **OpenGame-0.11.0.exe** on Windows if you have the portable build. To build from source, use Node 22.14+, npm, current stable Rust with a C compiler and a platform linker in a writable development directory. Windows needs Visual Studio C++ build tools and a Windows SDK. Installation and initial compilation require network access.
+Run **Launch Web.cmd** on Windows if you have the portable build. To build from source, use Node 22.14+, npm, current stable Rust with a C compiler and a platform linker in a writable development directory. Windows needs Visual Studio C++ build tools and a Windows SDK. Installation and initial compilation require network access.
 
 ```sh
 npm ci
@@ -133,7 +133,7 @@ Run `npm run android:init` after regenerating the project. The script initialize
 
 ## Protocol and recovery
 
-- `src/lib.rs` owns one room. Secret Word and Flipshift use native Rust rules. For the other games, `src/table.rs` checks seats, manages timers and calls host-only rule modules in embedded QuickJS. The build bundles these into `target/rules.js`. Players receive their own views over the same protocol. Node is only needed for development and builds. `src/server.rs` serves bundled files and distributes views using a Tokio watch channel.
+- `src/lib.rs` owns one room. The rules and bots for 32 games run in Rust, including 30 in [the native table registry](src/table/native/mod.rs). `src/table.rs` checks seats, manages timers and routes the remaining 14 games to the embedded QuickJS bundle in `target/rules.js`. See [rules sources](rules/README.md) for the split and test commands. Players receive their own views over the same protocol. Node is only needed for development and builds. `src/server.rs` serves bundled files and distributes views using a Tokio watch channel.
 - Open `/ws` from the numeric HTTP origin. Send `{room,game}` for automatic seating, `{room,name}` or `{room,token}` for a reconnect. The response contains only the caller's token, invite options and a versioned view with increasing seq, public seats, caller index and filtered round. Commands use a type tag. Invalid moves leave game state unchanged. A wrong Sudoku guess costs a life. Clients replace the view on each update and may skip intermediate sequence numbers.
 - The full serializable v2 Snapshot includes tokens, hands, deck, roles and votes. Live connection IDs are skipped. The host holds it in memory. There is no public snapshot endpoint or automatic failover.
 - A future paired native standby would accept encrypted authenticated snapshots privately and acknowledge durable writes by version and sequence. After stopping the previous host, resume the latest confirmed compatible snapshot, mark seats offline and increment the sequence. If the failed device was the hotspot, join another network first. Display a replacement QR. Browser storage is origin-bound, so provide secure transfer or host-approved seat reclaim and rotate tokens. The public code cannot prove seat ownership. Unconfirmed actions may be lost.

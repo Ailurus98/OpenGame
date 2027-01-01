@@ -362,7 +362,14 @@ impl Snapshot {
             })
             .saturating_sub(self.started)
         };
-        json!({"now":table::now(),"mode":self.card_mode,"version":self.version,"elapsed":elapsed,"match":self.match_number,"seq":self.seq,"code":self.code,"seats":seats,"you":i,"game":self.game,"round":round})
+        let mut view = json!({
+            "now": table::now(), "mode": self.card_mode, "version": self.version,
+            "elapsed": elapsed, "match": self.match_number, "seq": self.seq,
+            "code": self.code, "you": i, "game": self.game
+        });
+        view["seats"] = Value::Array(seats);
+        view["round"] = round;
+        view
     }
 }
 

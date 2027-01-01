@@ -1,7 +1,7 @@
 {
   "name": "opengame",
   "private": true,
-  "version": "0.12.0",
+  "version": "0.13.0",
   "type": "module",
   "scripts": {
     "build": "node scripts/rules.mjs && tsc --noEmit && vite build && node scripts/guest.mjs && node scripts/direct.mjs",

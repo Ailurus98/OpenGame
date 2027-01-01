@@ -257,7 +257,8 @@ async fn session(mut ws: WebSocket, state: Arc<Server>) {
                         break;
                     }
                 };
-                let mut msg = json!({"state":room.view(i),"token":token,"invites":invites});
+                let mut msg = json!({"token":token,"invites":invites});
+                msg["state"] = room.view(i);
                 if let Some(config) = relay.take() {
                     msg["relay"] = config.clone();
                 }

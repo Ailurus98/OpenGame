@@ -1,3 +1,4 @@
+mod native;
 use super::*;
 use rquickjs::{Context, Function, Runtime};
 use std::sync::{Arc, LazyLock, Mutex};
@@ -70,6 +71,8 @@ pub(super) fn now() -> u64 {
 pub struct Table {
     id: String,
     n: usize,
+    #[serde(default)]
+    native: Option<Box<native::Game>>,
     data: Value,
     views: Vec<Value>,
     pub(super) turn: i64,
@@ -83,6 +86,9 @@ impl Table {
         }
         use rand::seq::SliceRandom;
         bots.shuffle(&mut rand::thread_rng());
+        if let Some(game) = &self.native {
+            return game.bot(&self.id, &bots);
+        }
         let q = json!({"op":"bot","id":self.id,"state":self.data,"views":self.views,"n":self.n,"turn":self.turn,"bots":bots});
         let r = VM.with(|vm| vm.invoke(&q)).ok()?;
         Some((
@@ -104,6 +110,7 @@ impl Table {
             return Err("Check the player count for this game.");
         }
         let mut t = Self {
+            native: native::Game::deal(&id, n, &bots).map(Box::new),
             id,
             n,
             data: Value::Null,
@@ -119,6 +126,31 @@ impl Table {
         if self.done || player >= self.n {
             return Err("Round finished.");
         }
+        let deadline = if let Some(game) = &mut self.native {
+            if op != "deal" {
+                game.advance(&self.id, op, player, &m)?;
+            }
+            self.turn = game.round.turn;
+            self.done = game.round.winner.is_some();
+            game.round.deadline
+        } else {
+            self.advance_js(op, player, m)?
+        };
+        self.deadline = if self.done {
+            0
+        } else if matches!(self.id.as_str(), "snakebattle" | "orbit") {
+            match (self.id.as_str(), op) {
+                (_, "move") => self.deadline,
+                (_, "deal") => now() + 2500,
+                ("orbit", _) => now() + 650,
+                _ => now() + 180,
+            }
+        } else {
+            deadline
+        };
+        Ok(())
+    }
+    fn advance_js(&mut self, op: &str, player: usize, m: Value) -> Result<u64> {
         let request = json!({"bots":if op=="deal"{Some(&m)}else{None},"id":self.id,"n":self.n,"player":player,"op":op,"move":m,"state":self.data});
         let mut out = VM.with(|vm| vm.invoke(&request))?;
         if let Some(error) = out["error"].as_str() {
@@ -142,23 +174,13 @@ impl Table {
         self.views = views;
         self.done = out["done"].as_bool().unwrap_or(false);
         self.turn = out["turn"].as_i64().unwrap_or(-1);
-        self.deadline = if self.done {
-            0
-        } else if matches!(self.id.as_str(), "snakebattle" | "orbit") {
-            if op == "move" {
-                self.deadline
-            } else {
-                now()
-                    + match (self.id.as_str(), op) {
-                        (_, "deal") => 2500,
-                        ("orbit", _) => 650,
-                        _ => 180,
-                    }
-            }
-        } else {
-            out["deadline"].as_u64().unwrap_or(0)
-        };
-        Ok(())
+        Ok(out["deadline"].as_u64().unwrap_or(0))
+    }
+    fn projection(&self, p: usize) -> Value {
+        match &self.native {
+            Some(g) => g.view(&self.id, p),
+            None => self.views[p].clone(),
+        }
     }
     pub fn play(&mut self, player: usize, action: Action) -> Result<()> {
         if let Action::Move { data } = action {
@@ -184,7 +206,9 @@ impl Table {
         if player >= self.n {
             return json!({"phase":"waiting","turn":self.turn,"complete":self.done});
         }
-        json!({"phase":if self.done{"finished"}else{"table"},"turn":self.turn,"game":self.views[player]})
+        let mut view = json!({"phase":if self.done{"finished"}else{"table"},"turn":self.turn});
+        view["game"] = self.projection(player);
+        view
     }
 }
 #[cfg(test)]
@@ -207,9 +231,8 @@ fn library_boundaries() {
         for n in [g.min, g.max] {
             let t =
                 Table::deal(g.id.clone(), n).unwrap_or_else(|e| panic!("{} {}: {}", g.id, n, e));
-            assert_eq!(t.views.len(), n);
-            assert!(t
-                .views
+            let views: Vec<_> = (0..n).map(|p| t.projection(p)).collect();
+            assert!(views
                 .iter()
                 .all(|v| v.get("deck").is_none() && v.get("solution").is_none()));
             let saved = serde_json::to_string(&t).unwrap();
@@ -241,7 +264,7 @@ mod rounds {
             )
         }
         assert!(t.done);
-        assert_eq!(t.views[1]["winner"], 1);
+        assert_eq!(t.projection(1)["winner"], 1);
         let mut t = Table::deal("connect4".into(), 2).unwrap();
         for i in 0..7 {
             act(&mut t, i % 2, json!({"col":i%2}))
@@ -300,7 +323,7 @@ mod rounds {
                     break;
                 }
                 let p = if t.turn < 0 { k % n } else { t.turn as usize };
-                let v = &t.views[p];
+                let v = &t.projection(p);
                 let other = (p + 1) % n;
                 let m = match id {
                     "fuse" => json!({"add":2}),
@@ -351,7 +374,7 @@ mod rounds {
                             .iter()
                             .position(|v| v == false)
                             .unwrap();
-                        json!({"target":other,"slot":j,"guess":t.views[other]["rows"][other][j]})
+                        json!({"target":other,"slot":j,"guess":t.projection(other)["rows"][other][j]})
                     }
                     "tray" => json!({"stack":k/6}),
                     _ => unreachable!(),

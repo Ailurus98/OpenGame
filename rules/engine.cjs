@@ -1,4 +1,4 @@
-const original = require("./original.cjs");
+const city = require("./city.cjs");
 const multi = new Set(["minesweeper", "sudoku", "snakebattle", "werewolf"]);
 const timed = new Set(["werewolf", "liarsdice", "blackjack"]);
 function project(g, s, i, id) {
@@ -30,17 +30,6 @@ function project(g, s, i, id) {
   if (id === "werewolf") view.pending = g.getPendingActors(s).includes(i);
   if (id === "sudoku" || id === "snakebattle" || id === "minesweeper")
     view.currentPlayer = -1;
-  if (id === "pool" || id === "snooker") {
-    if (view.lastShot) {
-      const { frames, ...rest } = view.lastShot;
-      view.lastShot = {
-        ...rest,
-        frames: frames?.filter(
-          (_, i) => i % Math.ceil(frames.length / 84) === 0,
-        ),
-      };
-    }
-  }
   return view;
 }
 function advance(raw) {
@@ -48,11 +37,37 @@ function advance(raw) {
   if (q.op === "bot") return require("./bots.cjs")(q, advance);
   const { id, n, player, move, state, op } = q;
   if (id === "teamchess" || id === "superludo") return require("./four.cjs")(q);
-  if (["mafia", "signal100", "pulsegrid", "lasttrain"].includes(id))
-    return require("./roomplay.cjs")(q);
-  if (id === "fleet") return require("./fleet.cjs")(q);
-  const g = rules[id === "snooker" ? "pool" : id];
-  if (!g) return original(q);
+  if (id === "city") {
+    const s = state || {
+      n,
+      step: 0,
+      turn: 0,
+      winner: null,
+      scores: Array(n).fill(0),
+    };
+    if (op === "deal") city.deal(s);
+    else {
+      if (op !== "move" || s.turn !== player) return { error: "turn" };
+      const error = city.move(s, player, move);
+      if (error) return { error };
+    }
+    return {
+      state: s,
+      turn: s.turn,
+      done: s.winner !== null,
+      views: Array(n).fill(city.view(s)),
+    };
+  }
+  // Node tests still exercise the original implementations as references.
+  // esbuild removes this entire branch from the embedded host.
+  if (typeof OPENGAME_EMBEDDED === "undefined") {
+    if (["mafia", "signal100", "pulsegrid", "lasttrain"].includes(id))
+      return require("./roomplay.cjs")(q);
+    if (id === "fleet") return require("./fleet.cjs")(q);
+    if (!rules[id]) return require("./original.cjs")(q);
+  }
+  const g = rules[id];
+  if (!g) return { error: "unknown" };
   let s = state;
   if (op === "deal") {
     s = g.createState();
@@ -60,7 +75,6 @@ function advance(raw) {
       _lang: "en",
       _playerCount: n,
       _options: {
-        variant: id === "snooker" ? "snooker" : "8ball",
         turnTime: 0,
         gdLength: 4,
         gdTurnTime: 0,
@@ -110,9 +124,6 @@ function advance(raw) {
       ? -1
       : (g.getCurrentActor?.(s) ?? s.currentPlayer ?? -1);
   const views = Array.from({ length: n }, (_, i) => project(g, s, i, id));
-  if (id === "pool" || id === "snooker") {
-    if (s.lastShot) delete s.lastShot.frames;
-  }
   return {
     state: s,
     turn,

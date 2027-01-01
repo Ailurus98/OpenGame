@@ -1,24 +1,35 @@
-import gen from "../rules/gamenest/games/lib/sudoku-gen.js";
-const puzzles = Array.from({ length: 48 }, () => gen.generateSudoku());
 import { build } from "esbuild";
-import { readFileSync, writeFileSync, readdirSync } from "node:fs";
-const keys = readdirSync("rules/gamenest/games").filter(
-  (x) =>
-    x.endsWith(".js") && !["pool.js", "flightchess.js", "chinesechess.js"].includes(x),
-);
+import { readFileSync, writeFileSync } from "node:fs";
+
+// Only fallback games belong in QuickJS. City and Team Chess use separate
+// local adapters. Rust tests verify the split against the live catalog.
+const keys = [
+  "chess",
+  "texas",
+  "doudizhu",
+  "paodekuai",
+  "guandan",
+  "mahjong-sichuan",
+  "mahjong-cantonese",
+  "bigtwo",
+  "hearts",
+  "blackjack",
+  "werewolf",
+  "liarsdice",
+];
 await build({
+  define: { OPENGAME_EMBEDDED: "true" },
+  minifySyntax: true,
   stdin: {
     contents:
-      "globalThis.puzzles=" +
-      JSON.stringify(puzzles) +
-      ";globalThis.rules={" +
+      "globalThis.rules={" +
       keys
         .map(
-          (f) =>
-            JSON.stringify(f.slice(0, -3)) +
+          (id) =>
+            JSON.stringify(id) +
             ':require("./rules/gamenest/games/' +
-            f +
-            '")',
+            id +
+            '.js")',
         )
         .join(",") +
       '}; globalThis.advance=require("./rules/engine.cjs")',

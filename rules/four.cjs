@@ -238,7 +238,7 @@ function chess(s, m) {
   return true;
 }
 module.exports = ({ op, id, n, state, player, move }) => {
-  const race = id === "superludo";
+  const race = typeof OPENGAME_EMBEDDED === "undefined" && id === "superludo";
   if (!Number.isInteger(n) || n < (race ? 2 : 4) || n > 4)
     return { error: "seats" };
   const s = state || { n, turn: 0, winner: null, step: 0, legalMoves: [] };
